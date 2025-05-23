@@ -1,0 +1,23 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./backend/src:/app/src
+      - ./backend/build.gradle.kts:/app/build.gradle.kts
+      - ./backend/settings.gradle.kts:/app/settings.gradle.kts
+
+  frontend:
+    build: ./frontend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+    environment:
+      # Linux 上でのファイル変更検知安定化用
+      - CHOKIDAR_USEPOLLING=true
+    command: sh -c "npm start"
+    stdin_open: true
+    tty: true
