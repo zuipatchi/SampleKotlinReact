@@ -1,19 +1,19 @@
 # sample_kotlin_react
 React + Kotlin Spring bootによるWebアプリケーション（CRUD）のサンプル
 
-## Docker環境
-### gradlewをビルド
+## Docker環境構築方法
+1. gradlewをビルド
 ```
 cd backend
 ./gradlew build
 ```
-### node_modulesをビルド
+2. node_modulesをビルド
 ```
 cd frontend
 npm install
 ```
 
-### 開発環境を立ち上げる
+3. 開発環境を立ち上げる
 ```
 docker compose up -d
 ```
