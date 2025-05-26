@@ -1,8 +1,7 @@
-// frontend/src/App.js
 import React, { useState, useEffect } from 'react';
 
-function App() {
-  const [msg, setMsg] = useState('Loading...');
+const App: React.FC = () => {
+  const [msg, setMsg] = useState<string>('Loading...');
 
   useEffect(() => {
     fetch('http://localhost:8080/hello')
@@ -20,6 +19,6 @@ function App() {
       <p>レスポンス: <strong>{msg}</strong></p>
     </div>
   );
-}
+};
 
 export default App;

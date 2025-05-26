@@ -21,3 +21,5 @@ services:
     command: sh -c "npm start"
     stdin_open: true
     tty: true
+    depends_on:
+      - backend
