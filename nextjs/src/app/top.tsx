@@ -19,6 +19,9 @@ const Top: React.FC = () => {
             <Link href={"/register"}>登録</Link>
           </button>
         </div>
+        <div className='flex items-center justify-center'>
+          <img src="/next.svg" alt="Logo" className='w-32 h-8' />
+        </div>
       </div>
     </div>
   )
