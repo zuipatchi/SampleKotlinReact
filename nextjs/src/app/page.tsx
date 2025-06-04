@@ -1,7 +1,8 @@
+"use client";
 import React, { useState, useEffect } from 'react';
 
-const App: React.FC = () => {
-  const [msg, setMsg] = useState<string>('Loading...');
+export default function Home() {
+   const [msg, setMsg] = useState<string>('Loading...');
 
   useEffect(() => {
     fetch('http://localhost:8080/hello')
@@ -11,7 +12,7 @@ const App: React.FC = () => {
       })
       .then(text => setMsg(text))
       .catch(err => setMsg('Error: ' + err.message));
-  }, []);
+    }, []);
 
   return (
     <div style={{ padding: 20 }}>
@@ -19,6 +20,4 @@ const App: React.FC = () => {
       <p>レスポンス: <strong>{msg}</strong></p>
     </div>
   );
-};
-
-export default App;
+}

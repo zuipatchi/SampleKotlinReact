@@ -9,7 +9,7 @@ cd backend
 ```
 2. node_modulesをビルド
 ```
-cd frontend
+cd nextjs
 npm install
 ```
 
@@ -21,7 +21,7 @@ Dockerの起動が確認出来たらhttp://localhost:3000にアクセスでき�
 
 ## 開発時のTips
 ### ソースコードの反映方法
-- Reactはホットリロード可能
+- Nextjsはホットリロード可能
 - Spring bootは再ビルドを行う
 ```
 docker compose down

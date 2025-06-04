@@ -7,18 +7,17 @@ services:
       - ./backend/src:/app/src
       - ./backend/build.gradle.kts:/app/build.gradle.kts
       - ./backend/settings.gradle.kts:/app/settings.gradle.kts
-
-  frontend:
-    build: ./frontend
+      
+  nextjs:
+    build: ./nextjs
     volumes:
-      - ./frontend:/app
+      - ./nextjs:/app
       - /app/node_modules
     ports:
       - "3000:3000"
     environment:
-      # Linux 上でのファイル変更検知安定化用
       - CHOKIDAR_USEPOLLING=true
-    command: sh -c "npm start"
+    command: sh -c "npm run dev"
     stdin_open: true
     tty: true
     depends_on:
