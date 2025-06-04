@@ -1,7 +1,7 @@
-import Home from './home';
+import Top from './top';
 
 export default function Page() {
   return (
-     <Home />
+     <Top />
   );
 }
