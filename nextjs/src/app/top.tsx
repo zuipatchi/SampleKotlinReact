@@ -15,13 +15,17 @@ const Top: React.FC = () => {
         </h1>
         <div className="flex justify-center gap-8">
           {/* ログインボタン */}
-          <button className="bg-gray-200 text-gray-800 font-semibold py-2 px-8 text-lg shadow-sm hover:bg-gray-300 transition">
-            <Link href={"/login"}>ログイン</Link>
-          </button>
+            <Link href="/login" passHref>
+              <button className="bg-gray-200 text-gray-800 font-semibold py-2 px-8 text-lg shadow-sm hover:bg-gray-300 transition w-full cursor-pointer">
+                ログイン
+              </button>
+            </Link>
           {/* ユーザー登録ボタン */}
-          <button className="bg-gray-200 text-gray-800 font-semibold py-2 px-8 text-lg shadow-sm hover:bg-gray-300 transition">
-            <Link href={"/register"}>登録</Link>
-          </button>
+            <Link href="/register" passHref>
+              <button className="bg-gray-200 text-gray-800 font-semibold py-2 px-8 text-lg shadow-sm hover:bg-gray-300 transition w-full cursor-pointer">
+                登録
+              </button>
+            </Link>
         </div>
         {/* NEXT.JSのロゴ */}
         <div className='flex items-center justify-center'>
