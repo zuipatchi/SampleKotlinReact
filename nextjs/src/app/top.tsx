@@ -2,9 +2,11 @@
 "use client";
 import Link from 'next/link';
 
+// トップページを表示するためのコンポーネント
 const Top: React.FC = () => {
   return (
     <div className="flex items-center justify-center min-h-screen bg-cyan-100">
+      {/* タイトル */}
       <div className="text-center space-y-10">
         <h1 className="text-3xl font-medium tracking-wide mb-8">
           <span className='bg-gradient-to-r from-pink-500 via-yellow-400 via-green-400 to-blue-500 bg-clip-text text-transparent'>Next.js Spring Boot Kotlin</span>
@@ -12,13 +14,16 @@ const Top: React.FC = () => {
           <span>サンプル</span>
         </h1>
         <div className="flex justify-center gap-8">
+          {/* ログインボタン */}
           <button className="bg-gray-200 text-gray-800 font-semibold py-2 px-8 text-lg shadow-sm hover:bg-gray-300 transition">
             <Link href={"/login"}>ログイン</Link>
           </button>
+          {/* ユーザー登録ボタン */}
           <button className="bg-gray-200 text-gray-800 font-semibold py-2 px-8 text-lg shadow-sm hover:bg-gray-300 transition">
             <Link href={"/register"}>登録</Link>
           </button>
         </div>
+        {/* NEXT.JSのロゴ */}
         <div className='flex items-center justify-center'>
           <img src="/next.svg" alt="Logo" className='w-32 h-8' />
         </div>

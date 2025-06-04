@@ -1,9 +1,13 @@
 "use client";
 import React, { useState, useEffect } from 'react';
+
 // Kotlin Spring bootと疎通確認するためのページ
 export default function Page() {
-const [msg, setMsg] = useState<string>('Loading...');
 
+  // Kotlinから送られてくるメッセージを格納する変数 
+  const [msg, setMsg] = useState<string>('Loading...');
+
+  // hello APIを叩いてtextを取得し、msgに代入する
   useEffect(() => {
     fetch('http://localhost:8080/hello')
       .then(res => {
