@@ -1,6 +1,7 @@
 
 "use client";
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 
 // Kotlin Spring bootと疎通確認するための仮のホームコンポーネント
 const Home: React.FC = () => {
@@ -20,6 +21,7 @@ const Home: React.FC = () => {
     <div style={{ padding: 20 }}>
       <h1>バックエンド疎通チェック</h1>
       <p>レスポンス: <strong>{msg}</strong></p>
+      <Link href="login">ログイン</Link>
     </div>
   );
 };
