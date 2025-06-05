@@ -19,6 +19,8 @@ export default function Pgae(){
         // ユーザー名のバリデーション
         if (!name) {
             errors.name = "ユーザー名を入力してください";
+        } else if (name.length > 20) {
+            errors.name = "ユーザー名は20文字以下を入力してください"
         }
 
         // メールアドレスのバリデーション
@@ -27,7 +29,7 @@ export default function Pgae(){
         } else if (!/^[\w\-._]+@[\w\-._]+\.[A-Za-z]{2,}$/.test(email)) {
             errors.email = "メールアドレス形式で入力してください";
         } else if (email.length > 70) {
-            errors.email = "メールアドレスは70文字以下にしてください";
+            errors.email = "メールアドレスは70文字以下を入力してください";
         }
 
         // パスワードのバリデーション
