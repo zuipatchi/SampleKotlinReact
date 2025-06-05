@@ -32,7 +32,7 @@ services:
     depends_on:
       - backend
   db:
-    image: postgres:17
+    image: postgres:15
     environment:
       POSTGRES_DB: sample
       POSTGRES_USER: postgres

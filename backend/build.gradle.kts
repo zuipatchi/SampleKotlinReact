@@ -29,6 +29,8 @@ dependencies {
 	developmentOnly("org.springframework.boot:spring-boot-devtools")
 	implementation("org.springframework.boot:spring-boot-starter-jdbc")
 	implementation("org.postgresql:postgresql:42.7.3")
+	implementation("org.flywaydb:flyway-core:11.9.0")
+    implementation("org.flywaydb:flyway-database-postgresql:11.9.0")
 }
 
 kotlin {
