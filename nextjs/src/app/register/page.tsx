@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
 
+// ユーザー情報を表示するフォーム
 export default function Pgae(){
     // ユーザーが入力した名前を格納する変数
     const [name, setName] = useState("");

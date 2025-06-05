@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
 
+// ログインフォーム
 export default function Pgae(){
     // ユーザーが入力したメールアドレスを格納する変数
     const [email, setEmail] = useState("");
