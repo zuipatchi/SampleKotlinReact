@@ -8,11 +8,14 @@ const Top: React.FC = () => {
     <div className="flex items-center justify-center min-h-screen bg-cyan-100">
       {/* タイトル */}
       <div className="text-center space-y-10">
-        <h1 className="text-3xl font-medium tracking-wide mb-8">
-          <span className='bg-gradient-to-r from-pink-500 via-yellow-400 via-green-400 to-blue-500 bg-clip-text text-transparent'>Next.js Spring Boot Kotlin</span>
+        <div className="text-3xl font-medium tracking-wide mb-8 flex items-center">
+          <img src="/next.svg" alt="Logo" className='w-28 h-8' />
+          <span className="mx-4" />
+
+          <span className='bg-gradient-to-r from-pink-500 via-yellow-400 via-green-400 to-blue-500 bg-clip-text text-transparent'>Spring Boot Kotlin</span>
           <span className="mx-4" />
           <span>サンプル</span>
-        </h1>
+        </div>
         <div className="flex justify-center gap-8">
           {/* ログインボタン */}
             <Link href="/login" passHref>
@@ -26,10 +29,6 @@ const Top: React.FC = () => {
                 登録
               </button>
             </Link>
-        </div>
-        {/* NEXT.JSのロゴ */}
-        <div className='flex items-center justify-center'>
-          <img src="/next.svg" alt="Logo" className='w-32 h-8' />
         </div>
       </div>
     </div>
