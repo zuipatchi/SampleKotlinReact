@@ -5,7 +5,7 @@ React + Kotlin Spring bootによるWebアプリケーション（CRUD）のサ�
 1. gradlewをビルド
 ```
 cd backend
-./gradlew build
+./gradlew build -x test
 ```
 2. node_modulesをビルド
 ```

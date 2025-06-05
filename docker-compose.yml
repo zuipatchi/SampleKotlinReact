@@ -7,6 +7,15 @@ services:
       - ./backend/src:/app/src
       - ./backend/build.gradle.kts:/app/build.gradle.kts
       - ./backend/settings.gradle.kts:/app/settings.gradle.kts
+    depends_on:
+      - db
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - DB_NAME=sample
+
       
   nextjs:
     build: ./nextjs
@@ -22,3 +31,16 @@ services:
     tty: true
     depends_on:
       - backend
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: sample
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

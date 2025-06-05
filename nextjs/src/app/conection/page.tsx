@@ -7,9 +7,9 @@ export default function Page() {
   // Kotlinから送られてくるメッセージを格納する変数 
   const [msg, setMsg] = useState<string>('Loading...');
 
-  // hello APIを叩いてtextを取得し、msgに代入する
+  // APIを叩いてtextを取得し、msgに代入する
   useEffect(() => {
-    fetch('http://localhost:8080/hello')
+    fetch('http://localhost:8080/health')
       .then(res => {
         if (!res.ok) throw new Error('HTTP status ' + res.status);
         return res.text();
@@ -19,7 +19,7 @@ export default function Page() {
   }, []);
 
   return (
-    <div style={{ padding: 20 }}>
+    <div className='text-center m-8'>
       <h1>バックエンド疎通チェック</h1>
       <p>レスポンス: <strong>{msg}</strong></p>
     </div>

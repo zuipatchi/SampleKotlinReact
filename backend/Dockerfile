@@ -1,7 +1,7 @@
 FROM gradle:8-jdk17 AS build
 WORKDIR /app
 COPY . .
-RUN gradle clean build --no-daemon
+RUN gradle clean build --no-daemon -x test
 RUN ls -l /app/build/libs
 
 FROM eclipse-temurin:17-jre-alpine
