@@ -16,7 +16,6 @@ services:
       - DB_PASSWORD=postgres
       - DB_NAME=sample
 
-      
   nextjs:
     build: ./nextjs
     volumes:

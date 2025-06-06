@@ -1,6 +1,12 @@
 FROM gradle:8-jdk17 AS build
 WORKDIR /app
-COPY . .
+
+COPY build.gradle.kts settings.gradle.kts gradle /app/
+
+RUN gradle dependencies --no-daemon || return 0
+
+COPY src /app/src
+
 RUN gradle clean build --no-daemon -x test
 RUN ls -l /app/build/libs
 
