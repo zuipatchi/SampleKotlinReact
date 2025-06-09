@@ -24,5 +24,7 @@ Dockerの起動が確認出来たらhttp://localhost:3000にアクセスでき�
 - Nextjsはホットリロード可能
 - Spring bootは再ビルドを行う
 ```
-docker compose up -d --build backend
+docker compose down 
+docker compose build backend
+docker compose up
 ```
