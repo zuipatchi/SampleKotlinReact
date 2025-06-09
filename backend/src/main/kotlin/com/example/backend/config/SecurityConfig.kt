@@ -23,7 +23,7 @@ class SecurityConfig {
         return BCryptPasswordEncoder()
     }
     /**
-     * /create-userは未認証でもアクセス可能
+     * /user/create と /user/login と /healthは未認証でもアクセス可能
      * フォームログインは使用しない。Next.JSで制御する
      * basic認証は使用しない
      * CSRF対策は開発用にオフにしてある
@@ -36,6 +36,7 @@ class SecurityConfig {
             .authorizeHttpRequests {
                 it
                     .requestMatchers("/user/create").permitAll()
+                    .requestMatchers("/user/login").permitAll()
                     .requestMatchers("/health").permitAll()
                     .anyRequest().authenticated()
             }

@@ -2,8 +2,9 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 
-// ユーザー情報を表示するフォーム
+// ユーザー情報を入力するフォーム
 export default function Page(){
+    // リダイレクト用
     const router = useRouter();
     // ユーザーが入力した名前を格納する変数
     const [name, setName] = useState("");
@@ -14,7 +15,7 @@ export default function Page(){
     // エラー内容を格納する変数
     const [error, setError] = useState<{name?: string; email?: string; password?: string; serverError?: string;}>({});
     
-    // ログイン処理で行うバリデーション
+    // 登録処理で行うバリデーション
     const validateRegister = (name: string, email: string, password: string) => {
         const errors: {name?: string; email?: string; password?: string} = {}
         // ユーザー名のバリデーション
@@ -50,9 +51,7 @@ export default function Page(){
       // APIを叩く
       const res = await fetch('http://localhost:8080/user/create', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({name, password, email}),
       })
 

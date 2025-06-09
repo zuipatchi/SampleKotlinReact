@@ -11,13 +11,13 @@ data class User(
 
     // ユーザーネーム
     @Column(nullable = false, length = 20)
-    val name: String,
+    val name: String = "",
 
     // パスワード
     @Column(nullable = false, length = 255)
-    val password: String,
+    val password: String = "",
 
     // メールアドレス
     @Column(nullable = false, unique = true, length = 70)
-    val email: String
+    val email: String = ""
 )
