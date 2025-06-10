@@ -16,8 +16,8 @@ export default function Page() {
         <main className="flex-1 bg-cyan-100 flex flex-col items-center pt-16">
           {/* タイトル行 */}
           <div className="flex w-4/5 mb-4">
-            <div className="w-1/2 text-center text-xl font-semibold">タスク一覧</div>
-            <div className="w-1/2 text-center text-xl font-semibold">タスク作成</div>
+            <div className="w-7/8 text-center text-xl font-semibold">タスク一覧</div>
+            <div className="w-1/8 text-center text-xl font-semibold">タスク作成</div>
           </div>
 					{/*  TODO: タスクはべた書きしない */}
           {/* 2カラムのタスクリスト */}
