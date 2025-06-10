@@ -1,11 +1,36 @@
 "use client";
 import { Header } from "../component/header";
 import { Sidebar } from "../component/sidebar";
+import { useEffect } from 'react';
+import { useRouter } from "next/navigation";
+
 
 // タスクの一覧を表示するページ
 export default function Page() {
-  // TODO: DBからタスクをとってくる
-  // TODO: ログインチェック
+  //リダイレクトに使用
+  const router = useRouter();
+
+  const getTasks = async(token: string) => {
+    const res = await fetch("http://localhost:8080/task/get-list", {
+      method:"GET",
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    })
+    // TODO: タスクを取得する処理を作成
+    if (res.ok) console.log("タスク一覧を取得")
+    }
+  
+  useEffect(() => {
+    const token = localStorage.getItem('token')
+    // トークを所持していればタスクを取得する、なければログイン画面に遷移
+    if (token) {
+      getTasks(token);
+    } else {
+      router.push("/login");
+    } 
+  }, []);
+
 
   return (
     <div className="min-h-screen flex flex-col">

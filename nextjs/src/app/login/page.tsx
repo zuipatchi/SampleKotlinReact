@@ -37,10 +37,12 @@ export default function Pgae(){
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
     });
-    //  レスポンスの結果がokならユーザートップに遷移
+    //  レスポンスの結果がokならJWTトークンを取得した後にユーザートップに遷移する
     //  okでなければエラーメッセージをセットする
     if (res.ok) {
-      router.push("/user-top")
+      const data = await res.json();
+      if (data.token) localStorage.setItem('token', data.token);
+      router.push("/user-top");
     } else {
       let msg = "ログイン失敗";
       // このエラーハンドリングはJSONが返ってこなかったときのことも考慮している
@@ -48,12 +50,11 @@ export default function Pgae(){
         const err = await res.json();
         msg = err.message ? err.message : msg;
       } catch {
-        // JSON以外の場合
+        // JSON以外が返ってきた場合
         msg = await res.text();
       }
       setError({ other: msg });
     }
-    setError({ other: "通信エラー: サーバーに接続できません" });
     
   }
 

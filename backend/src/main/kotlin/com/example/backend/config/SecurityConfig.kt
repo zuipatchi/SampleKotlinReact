@@ -1,5 +1,6 @@
 package com.example.backend.config
 
+import com.example.backend.util.JwtAuthenticationFilter
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
@@ -8,16 +9,19 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 import org.springframework.web.filter.CorsFilter
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 
 /**
  * Spring Securityの全体設定クラス。
  * ・パスワードのハッシュ化に使うエンコーダーのBean登録
- * ・エンドポイントごとのアクセス制御
- *  CORSの設定でlocalhost:3000からの通信を許可
+ * ・エンドポイントごとにアクセス制御を行う
+ * ・CORSの設定でlocalhost:3000からの通信を許可
  */
 @Configuration
-class SecurityConfig {
-    // パスワードハッシュ化用のエンコーダーをBean登録する
+class SecurityConfig(
+    private val jwtAuthenticationFilter: JwtAuthenticationFilter
+) {
+    // パスワードハッシュ化用のエンコーダーをBeanに登録する
     @Bean
     fun passwordEncoder(): BCryptPasswordEncoder {
         return BCryptPasswordEncoder()
@@ -26,7 +30,8 @@ class SecurityConfig {
      * /user/create と /user/login と /healthは未認証でもアクセス可能
      * フォームログインは使用しない。Next.JSで制御する
      * basic認証は使用しない
-     * CSRF対策は開発用にオフにしてある
+     * CSRF対策はオフで問題ない。ローカルストレージにJWTトークンを保存するため
+     * 認証にはJWT認証を使用
      */
     @Bean
     fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
@@ -42,6 +47,7 @@ class SecurityConfig {
             }
             .formLogin { it.disable() }
             .httpBasic { it.disable() }
+            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter::class.java)
         return http.build()
     }
 

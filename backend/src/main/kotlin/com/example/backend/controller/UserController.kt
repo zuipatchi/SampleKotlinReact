@@ -4,20 +4,22 @@ import com.example.backend.dto.UserRegisterRequest
 import com.example.backend.dto.UserLoginRequest
 import com.example.backend.dto.UserResponse
 import com.example.backend.service.UserService
+import com.example.backend.util.JwtUtil
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.springframework.http.HttpStatus
 import jakarta.validation.Valid
 
 /**
- * ユーザー操作用のRESTコントローラー
+ * ユーザー情報操作用のRESTコントローラー
  * ・新規ユーザー登録機能
  * ・ログイン機能
  */
 @RestController
 @RequestMapping("/user")
 class UserController(
-    private val userService: UserService
+    private val userService: UserService,
+    private val jwtUtil: JwtUtil
 ) {
     /**
      * 新規ユーザー登録エンドポイント
@@ -40,7 +42,8 @@ class UserController(
     fun login(@RequestBody @Valid req: UserLoginRequest): ResponseEntity<Any> {
         val res = userService.loginUser(req)
         return if (res != null) {
-            ResponseEntity.ok(res)
+            val token = jwtUtil.generateToken(res.email)
+            ResponseEntity.ok(mapOf("token" to token))
         } else {
             ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(mapOf("message" to "メールアドレスまたはパスワードが間違っています"))

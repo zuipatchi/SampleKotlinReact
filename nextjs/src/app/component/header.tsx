@@ -1,15 +1,19 @@
 import Link from 'next/link';
+import { useRouter } from "next/navigation";
 
 // ヘッダーコンポーネント
 export function Header() {
-    // ログアウト処理を行うイベント
-    const handleLogout = () => {
-        // TODO: ログアウト処理を実装
-        alert("ログアウトしました");
-    }
+  const router = useRouter();
+
+  // ログアウト処理を行うイベント
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    router.push("/");
+  }
   return (
     <header className="bg-gray-300 flex justify-between items-center px-8 py-4">
       <div className="text-2xl font-semibold">
+        {/* ユーザートップに遷移するロゴ */}
         <Link href="/user-top">
           Next.JS Spring Boot Kotlin Sample
         </Link>
