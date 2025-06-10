@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 
 // ログインフォーム
 export default function Pgae(){
-  //リダイレクト用
+  // リダイレクト用
   const router = useRouter();
   // ユーザーが入力したメールアドレスを格納する変数
   const [email, setEmail] = useState("");

@@ -49,4 +49,30 @@ class UserController(
                 .body(mapOf("message" to "メールアドレスまたはパスワードが間違っています"))
         }
     }
+    /**
+     * ユーザーネームを取得するエンドポイント
+     * @param authorization JWTトークン
+     * @return 作成済のUserResponse DTO（HTTP 201 またはNot Found
+     */
+    @GetMapping("/name")
+    fun getUsername(@RequestHeader("Authorization") authorization: String): ResponseEntity<UserResponse> {
+        val token = authorization.removePrefix("Bearer ").trim()
+        // JWTトークンからメールアドレスを取り出す
+        val email = try {
+            jwtUtil.getEmail(token)
+        } catch (e: Exception) {
+            null
+        }
+        if (email == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build()
+        }
+        // メールアドレスを条件に使ってユーザーネームを取得する
+        val userResponse = userService.getUsernameByEmail(email)
+        return if (userResponse != null) {
+            ResponseEntity.ok(userResponse)
+        } else {
+            ResponseEntity.notFound().build()
+        }
+    }
+
 }

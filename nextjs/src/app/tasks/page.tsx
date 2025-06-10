@@ -19,8 +19,9 @@ export default function Page() {
     })
     // TODO: タスクを取得する処理を作成
     if (res.ok) console.log("タスク一覧を取得")
-    }
+  }
   
+  // ページ読み込み時のみ実行
   useEffect(() => {
     const token = localStorage.getItem('token')
     // トークを所持していればタスクを取得する、なければログイン画面に遷移

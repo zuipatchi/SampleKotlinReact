@@ -40,4 +40,13 @@ class UserService(
             null
         }
     }
+    /**
+     * メールアドレスからユーザーネームを取得する
+     * @param email メールアドレス
+     * @return UserResponse DTO （ID, 名前, メールアドレス）
+     */
+    fun getUsernameByEmail(email: String): UserResponse? {
+        val user = userRepository.findByEmail(email)
+        return user?.let { UserResponse(id = it.id, name = it.name, email = it.email) }
+    }
 }
