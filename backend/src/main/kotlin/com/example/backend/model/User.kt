@@ -1,8 +1,8 @@
 package com.example.backend.model
 
 import jakarta.persistence.*
-// このクラスはtrn_userテーブルに対応するエンティティ
 
+// このクラスはtrn_userテーブルに対応するエンティティ
 @Entity
 @Table(name = "trn_user")
 data class User(
