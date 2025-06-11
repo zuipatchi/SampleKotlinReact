@@ -3,11 +3,12 @@ import { Header } from "../component/header";
 import { Sidebar } from "../component/sidebar";
 import { useEffect } from 'react';
 import { useRouter } from "next/navigation";
+import Link from 'next/link';
 
 
 // タスクの一覧を表示するページ
 export default function Page() {
-  //リダイレクトに使用
+  // リダイレクトに使用
   const router = useRouter();
 
   const getTasks = async(token: string) => {
@@ -43,7 +44,11 @@ export default function Page() {
           {/* タイトル行 */}
           <div className="flex w-4/5 mb-4">
             <div className="w-7/8 text-center text-xl font-semibold">タスク一覧</div>
-            <div className="w-1/8 text-center text-xl font-semibold">タスク作成</div>
+              <div className="w-1/8 text-center text-xl font-semibold">
+                <Link href="/task-create" passHref>
+                  タスク作成
+                </Link>
+              </div>
           </div>
 					{/*  TODO: タスクはべた書きしない */}
           {/* 2カラムのタスクリスト */}
