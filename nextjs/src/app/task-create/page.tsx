@@ -4,15 +4,16 @@ import { useRouter } from "next/navigation";
 
 //カテゴリーの型
 type Category = {
+  id: number;
   name: string;
 };
 
 //タスクの型
 type Task = {
   name: string;
-  category: string;
+  categoryId: string;
   procedure: string;
-  memo: string;
+  comment: string;
 };
 
 // エラーの型
@@ -20,7 +21,7 @@ type Errors = {
   name?: string;
   category?: string;
   procedure?: string;
-  memo?: string;
+  comment?: string;
 };
 
 // タスクを作成するフォーム
@@ -31,9 +32,9 @@ export default function TaskCreatePage() {
   // タスクのstate
   const [task, setTask] = useState<Task>({
     name: "",
-    category: "",
+    categoryId: "0",
     procedure: "",
-    memo: "",
+    comment: "",
   });
 
   // カテゴリー一覧のstate
@@ -49,13 +50,13 @@ export default function TaskCreatePage() {
     } else if (field === "name" && value.length > 255){
       error = "タスク名は255文字以内で入力してください";
     }
-    if (field === "category" && !value) {
+    if (field === "categoryId" && !value) {
       error = "カテゴリーは必須です";
     }
     if (field === "procedure" && value.length > 255) {
       error = "手順は255文字以内で入力してください";
     }
-    if (field === "memo" && value.length > 255) {
+    if (field === "comment" && value.length > 255) {
       error = "備考は255文字以内で入力してください";
     }
     setErrors((prev) => ({ ...prev, [field]: error }));
@@ -72,7 +73,7 @@ export default function TaskCreatePage() {
       newErrors.name = "タスク名は255文字以内で入力してください"
       valid = false;
     }
-    if (!task.category) {
+    if (!task.categoryId || task.categoryId === "0") {
       newErrors.category = "カテゴリーは必須です";
       valid = false;
     }
@@ -80,8 +81,8 @@ export default function TaskCreatePage() {
       newErrors.procedure = "手順は255文字以内で入力してください";
       valid = false;
     }
-    if (task.memo.length > 255) {
-      newErrors.memo = "備考は255文字以内で入力してください";
+    if (task.comment.length > 255) {
+      newErrors.comment = "備考は255文字以内で入力してください";
       valid = false;
     }
     setErrors(newErrors);
@@ -91,18 +92,39 @@ export default function TaskCreatePage() {
   // ユーザーが入力すると実行される
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    setTask({ ...task, [name]: value });
+    setTask({
+      ...task,
+      [name]: value,
+    });
     inputValidate(name, value);
   };
 
   // バリデーションチェックしてからAPIを叩く
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async(e: React.FormEvent) => {
     e.preventDefault();
     const valid = submitValidate();
     if (!valid) return;
-    // TODO: ここでAPIへタスクを送信
-    alert("タスク作成: " + JSON.stringify(task, null, 2));
+    const token = localStorage.getItem('token');
+    try {
+    const res = await fetch("http://localhost:8080/task/create", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        name: task.name,
+        categoryId: Number(task.categoryId),
+        procedure: task.procedure,
+        comment: task.comment
+      }),
+    });
+    if (!res.ok) throw new Error(await res.text());
+    // 登録成功時は遷移など
     router.push("/tasks");
+  } catch (err) {
+    alert("登録失敗: " + err);
+  }
   };
 
   // ページ読み込み時のみ実行
@@ -177,14 +199,14 @@ export default function TaskCreatePage() {
           <select
             className="flex-1 p-2 border rounded bg-white border-none"
             id="category"
-            name="category"
-            value={task.category}
+            name="categoryId"
+            value={task.categoryId}
             onChange={handleChange}
-            required //null不可
+            required
           >
-            <option value="">選択してください</option>
+            <option value="0">選択してください</option>
             {categories.map((cat, i) => (
-              <option key={i} value={cat.name}>{cat.name}</option>
+              <option key={i} value={String(cat.id)}>{cat.name}</option>   // ←ここ
             ))}
           </select>
           {errors.category && <span className="text-red-600 text-xs mt-1 ml-2">{errors.category}</span>}
@@ -206,18 +228,18 @@ export default function TaskCreatePage() {
         </div>
         {/* 備考 */}
         <div className="flex items-center mb-6 bg-gray-200 p-2 rounded">
-          <label className="w-1/3 text-lg" htmlFor="memo">
+          <label className="w-1/3 text-lg" htmlFor="comment">
             備考
           </label>
           <input
             className="flex-1 p-2 border rounded bg-white border-none"
             type="text"
-            id="memo"
-            name="memo"
-            value={task.memo}
+            id="comment"
+            name="comment"
+            value={task.comment}
             onChange={handleChange}
           />
-          {errors.memo && <span className="text-red-600 text-xs mt-1 ml-2">{errors.memo}</span>}
+          {errors.comment && <span className="text-red-600 text-xs mt-1 ml-2">{errors.comment}</span>}
         </div>
         {/* 作成ボタン */}
         <button

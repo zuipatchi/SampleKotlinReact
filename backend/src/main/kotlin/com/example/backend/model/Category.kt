@@ -1,6 +1,7 @@
 package com.example.backend.model
 
 import jakarta.persistence.*
+
 // このクラスはmst_categoryテーブルに対応するエンティティ
 @Entity
 @Table(name = "mst_category")

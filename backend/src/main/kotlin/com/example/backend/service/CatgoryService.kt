@@ -5,7 +5,7 @@ import com.example.backend.dto.CategoryResponse
 import com.example.backend.repository.CategoryRepository
 import org.springframework.stereotype.Service
 
-// カテゴリーサービス
+// カテゴリーに関するビジネスロジックを提供するサービスクラス
 @Service
 class CategoryService(
     private val categoryRepository: CategoryRepository
@@ -15,6 +15,6 @@ class CategoryService(
      */
     fun getCategory(): List<CategoryResponse> {
         val categories: List<Category> = categoryRepository.findAll()
-        return categories.map {category -> CategoryResponse(name = category.name)}
+        return categories.map {category -> CategoryResponse(id = category.id, name = category.name)}
     }
 }

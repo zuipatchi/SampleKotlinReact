@@ -1,0 +1,7 @@
+package com.example.backend.repository
+
+import com.example.backend.model.TaskDetail
+import org.springframework.data.jpa.repository.JpaRepository
+
+// SQLを実行するタスク詳細リポジトリ
+interface TaskDetailRepository : JpaRepository<TaskDetail, Long>
