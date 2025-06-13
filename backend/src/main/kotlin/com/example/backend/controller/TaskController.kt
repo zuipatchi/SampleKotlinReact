@@ -1,6 +1,7 @@
 package com.example.backend.controller
 
 import com.example.backend.dto.TaskCreateRequest
+import com.example.backend.dto.TaskUpdateRequest
 import com.example.backend.dto.TaskResponse
 import com.example.backend.dto.TaskDetailResponse
 import com.example.backend.service.TaskService
@@ -49,5 +50,19 @@ class TaskController(
     fun getTaskDetail(@PathVariable taskId: Long): ResponseEntity<TaskDetailResponse> {
         val detail = taskService.getTaskDetailByTaskId(taskId)
         return ResponseEntity.ok(detail)
+    }
+
+    /**
+     * タスクを編集するエンドポイント
+     * @param req タスク更新リクエスト（リクエストボディ）
+     * @return 編集されたタスクの詳細
+     */
+    @PutMapping("/update/{taskId}")
+    fun updateTask(
+        @PathVariable taskId: Long,
+        @RequestBody @Valid req: TaskUpdateRequest
+    ): ResponseEntity<TaskDetailResponse> {
+        val updated = taskService.updateTask(taskId, req)
+        return ResponseEntity.ok(updated)
     }
 }

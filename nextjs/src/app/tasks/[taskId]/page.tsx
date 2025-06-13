@@ -1,8 +1,10 @@
 "use client";
 import { useRouter, useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { inputValidate, submitValidate, TaskInputErrors } from "../../util/taskValidators";
+import Link from 'next/link';
 
-// タスク詳細型
+// タスク詳細の型
 type TaskDetail = {
   id: number;
   taskId: number;
@@ -13,10 +15,18 @@ type TaskDetail = {
   comment: string;
 };
 
-// カテゴリー型
+// カテゴリーの型
 type Category = {
   id: number;
   name: string;
+};
+
+// タスク編集用の型
+type TaskEdit = {
+  name: string;
+  categoryId: string;
+  procedure: string;
+  comment: string;
 };
 
 export default function TaskDetailPage() {
@@ -24,19 +34,21 @@ export default function TaskDetailPage() {
   const params = useParams();
   const taskId = params?.taskId;
 
-  //タスク詳細state
-  const [detail, setDetail] = useState<TaskDetail | null>(null);
-
   // 編集フォームstate
-  const [name, setName] = useState("");
-  const [procedure, setProcedure] = useState("");
-  const [comment, setComment] = useState("");
-  const [categoryId, setCategoryId] = useState(0);
+  const [task, setTask] = useState<TaskEdit>({
+    name: "",
+    categoryId: "",
+    procedure: "",
+    comment: "",
+  });
+  const [errors, setErrors] = useState<TaskInputErrors>({});
 
-  // カテゴリー一覧state
+  // セレクトボックスで選択できるカテゴリーのstate
   const [categories, setCategories] = useState<Category[]>([]);
 
-  // カテゴリー一覧取得（ページ読み込み時に最初に実行される）
+  const [updateMessage, setUpdateMessage] = useState("");
+
+  // カテゴリー一覧取得
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) {
@@ -51,8 +63,7 @@ export default function TaskDetailPage() {
       .catch(() => setCategories([]));
   }, [router]);
 
-  
-  // タスク詳細取得（カテゴリー一覧を取得後に実行される）
+  // タスク詳細取得
   useEffect(() => {
     if (!categories.length || !taskId) return;
     const token = localStorage.getItem("token");
@@ -68,71 +79,107 @@ export default function TaskDetailPage() {
         return res.json();
       })
       .then((data: TaskDetail) => {
-        setDetail(data);
-        setName(data.name);
-        setProcedure(data.procedure);
-        setComment(data.comment);
-        setCategoryId(data.categoryId);
+        setTask({
+          name: data.name,
+          categoryId: String(data.categoryId),
+          procedure: data.procedure,
+          comment: data.comment,
+        });
       })
       .catch((e) => alert(e));
   }, [categories.length, taskId, router]);
 
-  // ローディング画面
-  if (categories.length === 0 || detail === null) return <div>Loading...</div>;
+  // ローディング表示
+  if (categories.length === 0) return <div>Loading...</div>;
 
-  //更新
+  // 入力時に行うバリデーション
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setTask((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+    const error = inputValidate(name, value);
+    setErrors((prev) => ({
+      ...prev,
+      [name]: error,
+    }));
+  };
+
+  // 更新処理
   const handleUpdate = async () => {
+    const validation = submitValidate(task);
+    setErrors(validation);
+    if (Object.values(validation).some((e) => e)) {
+      setUpdateMessage("入力内容に誤りがあります。修正してください。");
+      return;
+    }
     const token = localStorage.getItem("token");
-    await fetch(`http://localhost:8080/task/update/${taskId}`, {
+    const res = await fetch(`http://localhost:8080/task/update/${taskId}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({
-        name,
-        categoryId,
-        procedure,
-        comment,
+        name: task.name,
+        categoryId: Number(task.categoryId),
+        procedure: task.procedure,
+        comment: task.comment,
       }),
     });
-    alert("更新しました！");
+
+    if (res.ok) {
+      setUpdateMessage("更新が完了しました");
+    } else {
+      setUpdateMessage("更新に失敗しました。");
+    }
   };
 
-  //削除
+  // 削除
   const handleDelete = async () => {
     if (!confirm("本当に削除しますか？")) return;
     const token = localStorage.getItem("token");
     await fetch(`http://localhost:8080/task/delete/${taskId}`, {
       method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      headers: { Authorization: `Bearer ${token}` },
     });
     alert("削除しました！");
     router.push("/tasks");
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-cyan-100">
-      <div className="bg-gray-300 p-8 rounded-md min-w-[340px]">
+    <div className="flex flex-col items-center min-h-[100vh] bg-cyan-100 pt-12">
+      <div className="bg-gray-300 p-8 rounded-md min-w-[340px] mb-2">
+        <div className="mb-4 text-sm">{updateMessage}</div>
         <h2 className="text-center text-lg font-semibold mb-4">タスク詳細</h2>
+        {/* エラー表示 */}
+        {Object.values(errors).some((e) => e) && (
+          <div className="mb-4 text-red-600 text-sm text-center">
+            入力内容に誤りがあります。修正してください。
+          </div>
+        )}
         {/* タスク名 */}
         <div className="mb-4 flex items-center">
           <label className="w-24 font-bold">タスク名</label>
           <input
             className="flex-1 p-2 rounded bg-white"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            name="name"
+            value={task.name}
+            onChange={handleChange}
           />
+          {errors.name && (
+            <span className="text-red-600 text-xs ml-2">{errors.name}</span>
+          )}
         </div>
         {/* カテゴリー（セレクトボックス） */}
         <div className="mb-4 flex items-center">
           <label className="w-24 font-bold">カテゴリー</label>
           <select
             className="flex-1 p-2 rounded bg-white"
-            value={categoryId}
-            onChange={(e) => setCategoryId(Number(e.target.value))}
+            name="categoryId"
+            value={task.categoryId}
+            onChange={handleChange}
           >
             <option value="">選択してください</option>
             {categories.map((cat) => (
@@ -141,38 +188,60 @@ export default function TaskDetailPage() {
               </option>
             ))}
           </select>
+          {errors.categoryId && (
+            <span className="text-red-600 text-xs ml-2">{errors.categoryId}</span>
+          )}
         </div>
         {/* 手順 */}
         <div className="mb-4 flex items-center">
           <label className="w-24 font-bold">手順</label>
           <input
             className="flex-1 p-2 rounded bg-white"
-            value={procedure}
-            onChange={(e) => setProcedure(e.target.value)}
+            name="procedure"
+            value={task.procedure}
+            onChange={handleChange}
           />
+          {errors.procedure && (
+            <span className="text-red-600 text-xs ml-2">{errors.procedure}</span>
+          )}
         </div>
         {/* 備考 */}
         <div className="mb-6 flex items-center">
           <label className="w-24 font-bold">備考</label>
           <input
             className="flex-1 p-2 rounded bg-white"
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
+            name="comment"
+            value={task.comment}
+            onChange={handleChange}
           />
+          {errors.comment && (
+            <span className="text-red-600 text-xs ml-2">{errors.comment}</span>
+          )}
         </div>
         <div className="flex justify-between">
+          {/* 削除ボタン */}
           <button
-            className="bg-gray-400 px-6 py-2 rounded font-bold"
+            className="bg-gray-400 px-6 py-2 rounded font-bold cursor-pointer"
             onClick={handleDelete}
           >
             削除
           </button>
+          {/* 更新ボタン */}
           <button
-            className="bg-gray-400 px-6 py-2 rounded font-bold"
+            className="bg-gray-400 px-6 py-2 rounded font-bold cursor-pointer"
             onClick={handleUpdate}
           >
             更新
           </button>
+        </div>
+        <div className="w-[340px] flex justify-end">
+        <Link
+          href="/tasks"
+          passHref
+          className="mt-10 text-sm hover:underline"
+        >
+          タスク一覧に戻る
+        </Link>
         </div>
       </div>
     </div>

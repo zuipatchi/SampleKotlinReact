@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { inputValidate, submitValidate } from "../util/taskValidators";
 
 //カテゴリーの型
 type Category = {
@@ -42,53 +43,6 @@ export default function TaskCreatePage() {
   // バリデーションエラーのstate
   const [errors, setErrors] = useState<Errors>({});
 
-  // 入力のたびにバリデーション
-  const inputValidate = (field: string, value: string) => {
-    let error = undefined;
-    if (field === "name" && !value.trim()) {
-      error = "タスク名は必須です";
-    } else if (field === "name" && value.length > 255){
-      error = "タスク名は255文字以内で入力してください";
-    }
-    if (field === "categoryId" && !value) {
-      error = "カテゴリーは必須です";
-    }
-    if (field === "procedure" && value.length > 255) {
-      error = "手順は255文字以内で入力してください";
-    }
-    if (field === "comment" && value.length > 255) {
-      error = "備考は255文字以内で入力してください";
-    }
-    setErrors((prev) => ({ ...prev, [field]: error }));
-  };
-
-  // 送信前のバリデーション
-  const submitValidate = () :boolean => {
-    let valid = true;
-    const newErrors: Errors = {};
-    if (!task.name.trim()) {
-      newErrors.name = "タスク名は必須です";
-      valid = false;
-    }else if (task.name.length > 255){
-      newErrors.name = "タスク名は255文字以内で入力してください"
-      valid = false;
-    }
-    if (!task.categoryId || task.categoryId === "0") {
-      newErrors.category = "カテゴリーは必須です";
-      valid = false;
-    }
-    if (task.procedure.length > 255) {
-      newErrors.procedure = "手順は255文字以内で入力してください";
-      valid = false;
-    }
-    if (task.comment.length > 255) {
-      newErrors.comment = "備考は255文字以内で入力してください";
-      valid = false;
-    }
-    setErrors(newErrors);
-    return valid;
-  }
-
   // ユーザーが入力すると実行される
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -96,13 +50,16 @@ export default function TaskCreatePage() {
       ...task,
       [name]: value,
     });
-    inputValidate(name, value);
+    const error = inputValidate(name, value);
+    setErrors((prev) => ({ ...prev, [name]:error }));
   };
 
   // バリデーションチェックしてからAPIを叩く
   const handleSubmit = async(e: React.FormEvent) => {
     e.preventDefault();
-    const valid = submitValidate();
+    const errors = submitValidate(task);
+    setErrors(errors);
+    const valid = Object.keys(errors).length === 0
     if (!valid) return;
     const token = localStorage.getItem('token');
     try {

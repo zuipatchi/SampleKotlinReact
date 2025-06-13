@@ -3,6 +3,7 @@ package com.example.backend.service
 import com.example.backend.model.Task
 import com.example.backend.model.TaskDetail
 import com.example.backend.dto.TaskCreateRequest
+import com.example.backend.dto.TaskUpdateRequest
 import com.example.backend.dto.TaskResponse
 import com.example.backend.dto.TaskDetailResponse
 import com.example.backend.repository.TaskRepository
@@ -93,6 +94,44 @@ class TaskService(
             categoryName = task.category!!.name,
             procedure = taskDetail.procedure,
             comment = taskDetail.comment
+        )
+    }
+
+    /**
+     * タスクIDとタスクリクエストを元にタスクを編集する
+     */
+    @Transactional
+    fun updateTask(taskId: Long, req: TaskUpdateRequest): TaskDetailResponse {
+        val task = taskRepository.findById(taskId)
+            .orElseThrow { IllegalArgumentException("Task not found: $taskId") }
+        val category = categoryRepository.findById(req.categoryId)
+            .orElseThrow { IllegalArgumentException("Category not found: ${req.categoryId}") }
+
+        // タスク本体更新
+        val updatedTask = task.copy(
+            name = req.name,
+            category = category
+        )
+        taskRepository.save(updatedTask)
+
+        val taskDetail = taskDetailRepository.findByTask(task)
+            ?: throw IllegalArgumentException("TaskDetail not found for TaskId: $taskId")
+
+        //タスク詳細を更新
+        val updatedDetail = taskDetail.copy(
+            procedure = req.procedure,
+            comment = req.comment
+        )
+        taskDetailRepository.save(updatedDetail)
+
+        return TaskDetailResponse(
+            id = updatedDetail.id,
+            taskId = updatedTask.id,
+            name = updatedTask.name,
+            categoryId = category.id,
+            categoryName = category.name,
+            procedure = updatedDetail.procedure,
+            comment = updatedDetail.comment
         )
     }
 }
