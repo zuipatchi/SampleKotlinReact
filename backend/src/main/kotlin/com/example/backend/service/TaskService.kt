@@ -59,8 +59,8 @@ class TaskService(
         // タスク詳細の保存
         val task_detail = TaskDetail(
             task = savedTask,
-            procedure = req.procedure ?: "",
-            comment = req.comment ?: ""
+            procedure = req.procedure,
+            comment = req.comment
         )
         val savedTaskDetail = taskDetailRepository.save(task_detail)
 
@@ -70,8 +70,29 @@ class TaskService(
             taskId = savedTask.id,
             name = savedTask.name, 
             categoryId = savedTask.category!!.id, 
+            categoryName = savedTask.category!!.name,
             procedure = savedTaskDetail.procedure,
             comment = savedTaskDetail.comment
+        )
+    }
+    /**
+     * タスクIDから詳細を取得する
+     */
+    fun getTaskDetailByTaskId(taskId: Long): TaskDetailResponse {
+        val task = taskRepository.findById(taskId)
+            .orElseThrow { IllegalArgumentException("Task not found: $taskId") }
+
+        val taskDetail = taskDetailRepository.findByTask(task)
+            ?: throw IllegalArgumentException("TaskDetail not found for TaskId: $taskId")
+
+        return TaskDetailResponse(
+            id = taskDetail.id,
+            taskId = task.id,
+            name = task.name,
+            categoryId = task.category!!.id,
+            categoryName = task.category!!.name,
+            procedure = taskDetail.procedure,
+            comment = taskDetail.comment
         )
     }
 }

@@ -39,4 +39,15 @@ class TaskController(
         val taskDetail = taskService.createTask(req)
         return ResponseEntity.ok(taskDetail)
     }
+
+    /**
+     * 指定したタスクの詳細情報を取得するエンドポイント
+     * @param taskId trn_taskのIDカラム
+     * @return 該当するタスクの詳細
+     */
+    @GetMapping("/detail/{taskId}")
+    fun getTaskDetail(@PathVariable taskId: Long): ResponseEntity<TaskDetailResponse> {
+        val detail = taskService.getTaskDetailByTaskId(taskId)
+        return ResponseEntity.ok(detail)
+    }
 }

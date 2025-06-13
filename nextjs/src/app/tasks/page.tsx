@@ -67,13 +67,17 @@ export default function Page() {
             {/* 左カラム */}
             <div className="flex flex-col gap-6 w-1/2">
               {leftColumn.map(task => (
-                <div key={task.id} className="bg-gray-300 p-8 rounded">{task.name}</div>
+                <Link href={`/tasks/${task.id}`} key={task.id}>
+                  <div key={task.id} className="bg-gray-300 p-8 rounded">{task.name}</div>
+                </Link>
               ))}
             </div>
             {/* 右カラム */}
             <div className="flex flex-col gap-6 w-1/2">
               {rightColumn.map(task => (
-                <div key={task.id} className="bg-gray-300 p-8 rounded">{task.name}</div>
+                <Link href={`/tasks/${task.id}`} key={task.id}>
+                  <div key={task.id} className="bg-gray-300 p-8 rounded">{task.name}</div>
+                </Link>  
               ))}
             </div>
           </div>

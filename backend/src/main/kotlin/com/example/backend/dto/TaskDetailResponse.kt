@@ -6,6 +6,7 @@ data class TaskDetailResponse(
     val taskId: Long,
     val name: String,
     val categoryId: Long,
+    val categoryName: String,
     val procedure: String?,
     val comment: String?
 )
