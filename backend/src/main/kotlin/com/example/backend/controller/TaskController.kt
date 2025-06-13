@@ -65,4 +65,15 @@ class TaskController(
         val updated = taskService.updateTask(taskId, req)
         return ResponseEntity.ok(updated)
     }
+    
+    /**
+     * タスクを削除するエンドポイント
+     * @param taskId trn_taskのIDカラム
+     * @return noContent 
+     */
+    @DeleteMapping("/delete/{taskId}")
+    fun deleteTask(@PathVariable taskId: Long): ResponseEntity<Void> {
+        taskService.deleteTask(taskId)
+        return ResponseEntity.noContent().build()
+    }
 }

@@ -8,4 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository
 interface TaskDetailRepository : JpaRepository<TaskDetail, Long> {
     // タスクIDを条件にタスク詳細を取得する
     fun findByTask(task: Task): TaskDetail?
+    //タスクIDを条件にタスク詳細を削除する
+    fun deleteByTaskId(taskId: Long)
 }

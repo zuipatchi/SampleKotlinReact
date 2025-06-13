@@ -134,4 +134,14 @@ class TaskService(
             comment = updatedDetail.comment
         )
     }
+
+    /**
+     * タスクIDを元にタスクを削除する
+     */
+    @Transactional
+    fun deleteTask(taskId: Long) {
+        // タスク詳細から先に削除する
+        taskDetailRepository.deleteByTaskId(taskId)
+        taskRepository.deleteById(taskId)
+    }
 }

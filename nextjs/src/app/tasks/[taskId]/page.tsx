@@ -144,7 +144,6 @@ export default function TaskDetailPage() {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` },
     });
-    alert("削除しました！");
     router.push("/tasks");
   };
 
