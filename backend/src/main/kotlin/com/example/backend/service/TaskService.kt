@@ -11,6 +11,9 @@ import com.example.backend.repository.TaskDetailRepository
 import com.example.backend.repository.CategoryRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.format.DateTimeFormatter
+import java.time.LocalDateTime
+import org.springframework.orm.ObjectOptimisticLockingFailureException
 
 // タスクに関するビジネスロジックを提供するサービスクラス
 @Service
@@ -21,24 +24,26 @@ class TaskService(
 ) {
     /**
      * 
-     * 全てのタスクを取得
+     * 全てのタスクを取得。タスクの詳細情報は含まれない
      * 
      * @return タスク情報のリスト
      */
     fun getAllTasks(): List<TaskResponse> {
         val tasks = taskRepository.findAll()
         return tasks.map { task ->
+            val category = task.category!!
             TaskResponse(
                 id = task.id,
                 name = task.name,
-                categoryId = task.category!!.id,
-                categoryName = task.category.name
+                categoryId = category!!.id,
+                categoryName = category.name,
+                version = task.version ?:0L
             )
         }
     }
 
     /**
-     * 新しいタスクと、その詳細を登録する
+     * 新しいタスクと、詳細タスクを登録する
      *
      * @param req タスク作成リクエストDTO
      * @return 登録されたタスク詳細のレスポンスDTO
@@ -48,7 +53,7 @@ class TaskService(
     fun createTask(req: TaskCreateRequest): TaskDetailResponse {
         // カテゴリーが存在しない場合は例外を投げる
         val category = categoryRepository.findById(req.categoryId)
-            .orElseThrow { IllegalArgumentException("Category not found: ${req.categoryId}") }
+            .orElseThrow { IllegalArgumentException("カテゴリーが存在しません: ${req.categoryId}") }
 
         // タスクを保存
         val task = Task(
@@ -65,7 +70,6 @@ class TaskService(
         )
         val savedTaskDetail = taskDetailRepository.save(task_detail)
 
-        // レスポンス生成
         return TaskDetailResponse(
             id = savedTaskDetail.id,
             taskId = savedTask.id,
@@ -73,18 +77,22 @@ class TaskService(
             categoryId = savedTask.category!!.id, 
             categoryName = savedTask.category!!.name,
             procedure = savedTaskDetail.procedure,
-            comment = savedTaskDetail.comment
+            comment = savedTaskDetail.comment,
+            taskVersion = savedTask.version ?:0L,
+            taskDetailVersion = savedTaskDetail.version ?:0L
         )
     }
     /**
-     * タスクIDから詳細を取得する
+     * タスクIDから詳細タスクを取得する
      */
     fun getTaskDetailByTaskId(taskId: Long): TaskDetailResponse {
+        // タスクが見つからない場合は例外を投げる
         val task = taskRepository.findById(taskId)
-            .orElseThrow { IllegalArgumentException("Task not found: $taskId") }
+            .orElseThrow { IllegalArgumentException("タスクが見つかりません: $taskId") }
 
+        // タスク詳細が見つからない場合は例外を投げる
         val taskDetail = taskDetailRepository.findByTask(task)
-            ?: throw IllegalArgumentException("TaskDetail not found for TaskId: $taskId")
+            ?: throw IllegalArgumentException("タスク詳細が見つかりません: $taskId")
 
         return TaskDetailResponse(
             id = taskDetail.id,
@@ -93,7 +101,9 @@ class TaskService(
             categoryId = task.category!!.id,
             categoryName = task.category!!.name,
             procedure = taskDetail.procedure,
-            comment = taskDetail.comment
+            comment = taskDetail.comment,
+            taskVersion = task.version,
+            taskDetailVersion = taskDetail.version
         )
     }
 
@@ -102,41 +112,45 @@ class TaskService(
      */
     @Transactional
     fun updateTask(taskId: Long, req: TaskUpdateRequest): TaskDetailResponse {
-        val task = taskRepository.findById(taskId)
-            .orElseThrow { IllegalArgumentException("Task not found: $taskId") }
+        // カテゴリーが見つからない場合は例外を投げる
         val category = categoryRepository.findById(req.categoryId)
-            .orElseThrow { IllegalArgumentException("Category not found: ${req.categoryId}") }
+            .orElseThrow { IllegalArgumentException("カテゴリーが見つかりません: ${req.categoryId}") }
 
-        // タスク本体更新
-        val updatedTask = task.copy(
-            name = req.name,
-            category = category
+        // 保存時にバージョン情報をチェックして古ければ楽観ロックのエラーを投げる
+        val mergedTask = taskRepository.saveAndFlush(
+            Task(id = taskId, name = req.name, category = category, version = req.taskVersion)
         )
-        taskRepository.save(updatedTask)
 
-        val taskDetail = taskDetailRepository.findByTask(task)
-            ?: throw IllegalArgumentException("TaskDetail not found for TaskId: $taskId")
+        // 詳細タスクが見つからない場合は例外を投げる
+        val existingDetail = taskDetailRepository.findByTask(mergedTask)
+            ?: throw IllegalArgumentException("詳細タスクが見つかりません: $taskId")
 
-        //タスク詳細を更新
-        val updatedDetail = taskDetail.copy(
-            procedure = req.procedure,
-            comment = req.comment
+        // 保存時にバージョン情報をチェックして古ければ楽観ロックのエラーを投げる
+        val mergedDetail = taskDetailRepository.saveAndFlush(
+            TaskDetail(
+                id = existingDetail.id,
+                task = mergedTask,
+                procedure = req.procedure,
+                comment = req.comment,
+                version = req.taskDetailVersion
+            )
         )
-        taskDetailRepository.save(updatedDetail)
 
         return TaskDetailResponse(
-            id = updatedDetail.id,
-            taskId = updatedTask.id,
-            name = updatedTask.name,
-            categoryId = category.id,
-            categoryName = category.name,
-            procedure = updatedDetail.procedure,
-            comment = updatedDetail.comment
+            id = mergedDetail.id,
+            taskId = mergedTask.id,
+            name = mergedTask.name,
+            categoryId = mergedTask.category!!.id,
+            categoryName = mergedTask.category!!.name,
+            procedure = mergedDetail.procedure,
+            comment = mergedDetail.comment,
+            taskVersion = mergedTask.version,
+            taskDetailVersion = mergedDetail.version
         )
     }
 
     /**
-     * タスクIDを元にタスクを削除する
+     * タスクIDを元にタスクと詳細タスクを削除する
      */
     @Transactional
     fun deleteTask(taskId: Long) {

@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 
 // SQLを実行するタスク詳細リポジトリ
 interface TaskDetailRepository : JpaRepository<TaskDetail, Long> {
-    // タスクIDを条件にタスク詳細を取得する
+    // タスクを使用してタスク詳細を取得する
     fun findByTask(task: Task): TaskDetail?
     //タスクIDを条件にタスク詳細を削除する
     fun deleteByTaskId(taskId: Long)

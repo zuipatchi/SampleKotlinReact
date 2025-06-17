@@ -1,9 +1,10 @@
 package com.example.backend.dto
 
-// タスクレスポンス用DTO
+// タスクのみでタスク詳細を含まないレスポンス用DTO
 data class TaskResponse(
     val id:Long,
     val name: String,
     val categoryId: Long,
-    val categoryName: String
+    val categoryName: String,
+    val version: Long,
 )

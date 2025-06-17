@@ -13,6 +13,8 @@ type TaskDetail = {
   categoryName: string;
   procedure: string;
   comment: string;
+  taskVersion: number;
+  taskDetailVersion: number;
 };
 
 // カテゴリーの型
@@ -27,6 +29,8 @@ type TaskEdit = {
   categoryId: string;
   procedure: string;
   comment: string;
+  taskVersion: number;
+  taskDetailVersion: number;
 };
 
 export default function TaskDetailPage() {
@@ -40,6 +44,8 @@ export default function TaskDetailPage() {
     categoryId: "",
     procedure: "",
     comment: "",
+    taskVersion: 0,
+    taskDetailVersion: 0
   });
   const [errors, setErrors] = useState<TaskInputErrors>({});
 
@@ -84,6 +90,8 @@ export default function TaskDetailPage() {
           categoryId: String(data.categoryId),
           procedure: data.procedure,
           comment: data.comment,
+          taskVersion: Number(data.taskVersion),
+          taskDetailVersion: Number(data.taskDetailVersion)
         });
       })
       .catch((e) => alert(e));
@@ -114,6 +122,7 @@ export default function TaskDetailPage() {
       setUpdateMessage("入力内容に誤りがあります。修正してください。");
       return;
     }
+
     const token = localStorage.getItem("token");
     const res = await fetch(`http://localhost:8080/task/update/${taskId}`, {
       method: "PUT",
@@ -126,13 +135,17 @@ export default function TaskDetailPage() {
         categoryId: Number(task.categoryId),
         procedure: task.procedure,
         comment: task.comment,
+        taskVersion: task.taskVersion,
+        taskDetailVersion: task.taskDetailVersion
       }),
     });
 
     if (res.ok) {
       setUpdateMessage("更新が完了しました");
+    } else if (res.status === 409) {
+      setUpdateMessage("他のユーザーが先に更新しています。再読み込みしてください。");
     } else {
-      setUpdateMessage("更新に失敗しました。");
+      setUpdateMessage("サーバーエラー：更新に失敗しました。");
     }
   };
 

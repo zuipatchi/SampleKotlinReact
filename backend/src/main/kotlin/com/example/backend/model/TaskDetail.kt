@@ -17,9 +17,14 @@ data class TaskDetail(
     
     // 手順
     @Column(length = 255)
-    val procedure: String = "",
+    var procedure: String = "",
 
     // 備考
     @Column(length = 255)
-    val comment: String? = "",
+    var comment: String? = "",
+
+    // 楽観ロックに使用するバージョン情報
+    @Version
+    @Column(nullable = false)
+    var version: Long = 0
 )

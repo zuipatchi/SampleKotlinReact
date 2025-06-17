@@ -1,6 +1,6 @@
 package com.example.backend.dto
 
-// タスクレスポンス用DTO
+// タスクとタスク詳細を合わせたレスポンス用DTO
 data class TaskDetailResponse(
     val id: Long,
     val taskId: Long,
@@ -8,5 +8,7 @@ data class TaskDetailResponse(
     val categoryId: Long,
     val categoryName: String,
     val procedure: String?,
-    val comment: String?
+    val comment: String?,
+    val taskVersion: Long,
+    val taskDetailVersion: Long
 )

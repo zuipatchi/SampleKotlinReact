@@ -6,13 +6,15 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.orm.ObjectOptimisticLockingFailureException
 
 data class ErrorResponse(val message: String)
 
 /**
  * エラーを一元的に管理
- * メールアドレスの重複時エラー
- * 予期しないエラー
+ * - メールアドレスの重複時エラー
+ * - 楽観ロックエラー
+ * - 予期しないエラー
  */
 @RestControllerAdvice
 class GlobalExceptionHandler {
@@ -24,6 +26,13 @@ class GlobalExceptionHandler {
         logger.error("一意制約違反", e)
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
             .body(ErrorResponse("そのメールアドレスは既に登録されています"))
+    }
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException::class)
+    fun handleOptimisticLock(e: ObjectOptimisticLockingFailureException): ResponseEntity<ErrorResponse> {
+        logger.warn("楽観ロックエラー", e)
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(ErrorResponse("他のユーザーが先に更新しています。再読み込みしてください"))
     }
 
     @ExceptionHandler(Exception::class)

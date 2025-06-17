@@ -1,6 +1,7 @@
 package com.example.backend.model
 
 import jakarta.persistence.*
+import java.time.LocalDateTime
 
 // このクラスはtrn_taskテーブルに対応するエンティティ
 @Entity
@@ -12,11 +13,15 @@ data class Task(
 
     // タスク名
     @Column(nullable = false, length = 255)
-    val name: String = "",
+    var name: String = "",
 
     // カテゴリーID 外部キー
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "mst_category_id", nullable = false)
-    val category: Category? = null
+    var category: Category? = null,
 
+    // 楽観ロックに使用するバージョン情報
+    @Version
+    @Column(nullable = false)
+    var version: Long = 0
 )
