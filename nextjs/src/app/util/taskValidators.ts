@@ -21,7 +21,7 @@ export function inputValidate(field: string, value: string): string | undefined 
   } else if (field === "name" && value.length > 255) {
     return "タスク名は255文字以内で入力してください";
   }
-  if (field === "categoryId" && !value) {
+  if (field === "categoryId" && value === "0") {
     return "カテゴリーは必須です";
   }
   if (field === "procedure" && value.length > 255) {
