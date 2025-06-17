@@ -37,7 +37,7 @@ export default function TaskCreatePage() {
   const [task, setTask] = useState<Task>({
     name: "",
     categoryId: "0",
-    statusId: "0",
+    statusId: "1", // デフォルトのステータスは未着手
     procedure: "",
     comment: "",
   });
@@ -76,7 +76,7 @@ export default function TaskCreatePage() {
         body: JSON.stringify({
           name: task.name,
           categoryId: Number(task.categoryId),
-          statusId: 1, // デフォルトのステータスは未着手
+          statusId: Number(task.statusId),
           procedure: task.procedure,
           comment: task.comment
         }),
