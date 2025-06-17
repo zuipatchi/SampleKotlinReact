@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { inputValidate, submitValidate } from "../util/taskValidators";
+import { useAuthGuard } from "../util/jwtUtil";
 
 //カテゴリーの型
 type Category = {
@@ -20,13 +21,14 @@ type Task = {
 // エラーの型
 type Errors = {
   name?: string;
-  category?: string;
+  categoryId?: string;
   procedure?: string;
   comment?: string;
 };
 
 // タスクを作成するフォーム
 export default function TaskCreatePage() {
+  useAuthGuard();
   // リダイレクト用  
   const router = useRouter();
 
@@ -63,35 +65,29 @@ export default function TaskCreatePage() {
     if (!valid) return;
     const token = localStorage.getItem('token');
     try {
-    const res = await fetch("http://localhost:8080/task/create", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        name: task.name,
-        categoryId: Number(task.categoryId),
-        procedure: task.procedure,
-        comment: task.comment
-      }),
-    });
-    if (!res.ok) throw new Error(await res.text());
-    // 登録成功時は遷移など
-    router.push("/tasks");
-  } catch (err) {
-    alert("登録失敗: " + err);
-  }
+      const res = await fetch("http://localhost:8080/task/create", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: task.name,
+          categoryId: Number(task.categoryId),
+          procedure: task.procedure,
+          comment: task.comment
+        }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      router.push("/tasks");
+    } catch (err) {
+      alert("登録失敗: " + err);
+    }
   };
 
   // ページ読み込み時のみ実行
   useEffect(() => {
     const token = localStorage.getItem('token')
-    // トークを所持していなければログイン画面に遷移
-    if (!token) {
-      router.push("/login");
-      return;
-    }
     // カテゴリー取得
     fetch("http://localhost:8080/category/get", {
       headers: {
@@ -166,7 +162,7 @@ export default function TaskCreatePage() {
               <option key={i} value={String(cat.id)}>{cat.name}</option>   // ←ここ
             ))}
           </select>
-          {errors.category && <span className="text-red-600 text-xs mt-1 ml-2">{errors.category}</span>}
+          {errors.categoryId && <span className="text-red-600 text-xs mt-1 ml-2">{errors.categoryId}</span>}
         </div>
         {/* 手順 */}
         <div className="flex items-center mb-4 bg-gray-200 p-2 rounded">

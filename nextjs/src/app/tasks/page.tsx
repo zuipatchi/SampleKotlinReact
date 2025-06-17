@@ -2,8 +2,8 @@
 import { Header } from "../component/header";
 import { Sidebar } from "../component/sidebar";
 import { useEffect, useState } from 'react';
-import { useRouter } from "next/navigation";
 import Link from 'next/link';
+import { useAuthGuard } from "../util/jwtUtil";
 
 // タスク型
 type Task = {
@@ -13,11 +13,11 @@ type Task = {
 
 // タスクの一覧を表示するページ
 export default function Page() {
-  // リダイレクトに使用
-  const router = useRouter();
+  useAuthGuard();
+
   // タスクのState
   const [tasks, setTasks] = useState<Task[]>([]);
-
+  
   const getTasks = async(token: string) => {
     const res = await fetch("http://localhost:8080/task/get", {
       method:"GET",
@@ -30,16 +30,12 @@ export default function Page() {
       setTasks(data);
     }
   }
-  
+
   // ページ読み込み時のみ実行
   useEffect(() => {
     const token = localStorage.getItem('token')
-    // トークを所持していればタスクを取得する、なければログイン画面に遷移
-    if (token) {
-      getTasks(token);
-    } else {
-      router.push("/login");
-    } 
+      // トークを所持していればタスクを取得する、なければログイン画面に遷移
+      if (token) getTasks(token);
   }, []);
 
 

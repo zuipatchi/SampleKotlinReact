@@ -3,6 +3,7 @@ import { useRouter, useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { inputValidate, submitValidate, TaskInputErrors } from "../../util/taskValidators";
 import Link from 'next/link';
+import { useAuthGuard } from "@/app/util/jwtUtil";
 
 // タスク詳細の型
 type TaskDetail = {
@@ -34,10 +35,11 @@ type TaskEdit = {
 };
 
 export default function TaskDetailPage() {
+  useAuthGuard();
   const router = useRouter();
   const params = useParams();
   const taskId = params?.taskId;
-
+  
   // 編集フォームstate
   const [task, setTask] = useState<TaskEdit>({
     name: "",
@@ -48,19 +50,15 @@ export default function TaskDetailPage() {
     taskDetailVersion: 0
   });
   const [errors, setErrors] = useState<TaskInputErrors>({});
-
+  
   // セレクトボックスで選択できるカテゴリーのstate
   const [categories, setCategories] = useState<Category[]>([]);
-
+  
   const [updateMessage, setUpdateMessage] = useState("");
-
+  
   // カテゴリー一覧取得
   useEffect(() => {
     const token = localStorage.getItem("token");
-    if (!token) {
-      router.push("/login");
-      return;
-    }
     fetch("http://localhost:8080/category/get", {
       headers: { Authorization: `Bearer ${token}` },
     })
@@ -73,10 +71,6 @@ export default function TaskDetailPage() {
   useEffect(() => {
     if (!categories.length || !taskId) return;
     const token = localStorage.getItem("token");
-    if (!token) {
-      router.push("/login");
-      return;
-    }
     fetch(`http://localhost:8080/task/detail/${taskId}`, {
       headers: { Authorization: `Bearer ${token}` },
     })

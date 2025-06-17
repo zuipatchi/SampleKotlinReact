@@ -2,12 +2,11 @@
 import { Header } from "../component/header";
 import { Sidebar } from "../component/sidebar";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useAuthGuard } from "../util/jwtUtil";
 
 // ユーザー情報を表示するユーザートップページ
 export default function Page() {
-  // リダイレクト用
-  const router = useRouter();
+  useAuthGuard();
 
   // ユーザーネームを格納する変数
   const [name, setName] = useState("");
@@ -32,12 +31,8 @@ export default function Page() {
   // ページ読み込み時のみ実行
   useEffect(() => {
     const token = localStorage.getItem("token");
-    if (token) {
-      getUsername(token);
-    } else {
-      router.push("/login");
-    }
-  }, [router]); 
+    if (token) getUsername(token);
+  }, []); 
 
   return (
     <div className="min-h-screen flex flex-col">
