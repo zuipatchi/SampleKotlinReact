@@ -3,6 +3,7 @@
 export type Task = {
   name: string;
   categoryId: string;
+  statusId: string;
   procedure: string;
   comment: string;
 };
@@ -10,6 +11,7 @@ export type Task = {
 export type TaskInputErrors = {
   name?: string;
   categoryId?: string;
+  statusId?: string; 
   procedure?: string;
   comment?: string;
 };
@@ -23,6 +25,9 @@ export function inputValidate(field: string, value: string): string | undefined 
   }
   if (field === "categoryId" && value === "0") {
     return "カテゴリーは必須です";
+  }
+  if (field === "statusId" && value === "0") {
+    return "ステータスは必須です";
   }
   if (field === "procedure" && value.length > 255) {
     return "手順は255文字以内で入力してください";
@@ -43,6 +48,9 @@ export function submitValidate(input: Task): TaskInputErrors {
   }
   if (!input.categoryId || input.categoryId === "0") {
     errors.categoryId = "カテゴリーは必須です";
+  }
+  if (!input.statusId || input.statusId === "0") {
+    errors.statusId = "ステータスは必須です";
   }
   if (input.procedure.length > 255) {
     errors.procedure = "手順は255文字以内で入力してください";

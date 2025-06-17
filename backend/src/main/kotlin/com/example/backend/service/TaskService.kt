@@ -9,6 +9,7 @@ import com.example.backend.dto.TaskDetailResponse
 import com.example.backend.repository.TaskRepository
 import com.example.backend.repository.TaskDetailRepository
 import com.example.backend.repository.CategoryRepository
+import com.example.backend.repository.StatusRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.format.DateTimeFormatter
@@ -20,7 +21,8 @@ import org.springframework.orm.ObjectOptimisticLockingFailureException
 class TaskService(
     private val taskRepository: TaskRepository,
     private val taskDetailRepository: TaskDetailRepository,
-    private val categoryRepository: CategoryRepository
+    private val categoryRepository: CategoryRepository,
+    private val statusRepository: StatusRepository
 ) {
     /**
      * 
@@ -32,11 +34,14 @@ class TaskService(
         val tasks = taskRepository.findAll()
         return tasks.map { task ->
             val category = task.category!!
+            val status = task.status!!
             TaskResponse(
                 id = task.id,
                 name = task.name,
                 categoryId = category!!.id,
-                categoryName = category.name,
+                categoryName = category!!.name,
+                statusId = status!!.id,
+                statusName = status!!.name,
                 version = task.version ?:0L
             )
         }
@@ -55,10 +60,15 @@ class TaskService(
         val category = categoryRepository.findById(req.categoryId)
             .orElseThrow { IllegalArgumentException("カテゴリーが存在しません: ${req.categoryId}") }
 
+        // ステータスが存在しない場合は例外を投げる
+        val status = statusRepository.findById(req.statusId)
+            .orElseThrow { IllegalArgumentException("ステータスが存在しません: ${req.statusId}") }
+
         // タスクを保存
         val task = Task(
             name = req.name,
-            category = category
+            category = category,
+            status = status
         )
         val savedTask = taskRepository.save(task)
 
@@ -76,6 +86,8 @@ class TaskService(
             name = savedTask.name, 
             categoryId = savedTask.category!!.id, 
             categoryName = savedTask.category!!.name,
+            statusId = savedTask.status!!.id,
+            statusName = savedTask.status!!.name,
             procedure = savedTaskDetail.procedure,
             comment = savedTaskDetail.comment,
             taskVersion = savedTask.version ?:0L,
@@ -100,6 +112,8 @@ class TaskService(
             name = task.name,
             categoryId = task.category!!.id,
             categoryName = task.category!!.name,
+            statusId = task.status!!.id,
+            statusName = task.status!!.name,
             procedure = taskDetail.procedure,
             comment = taskDetail.comment,
             taskVersion = task.version,
@@ -116,9 +130,13 @@ class TaskService(
         val category = categoryRepository.findById(req.categoryId)
             .orElseThrow { IllegalArgumentException("カテゴリーが見つかりません: ${req.categoryId}") }
 
+        // ステータスが見つからない場合は例外を投げる
+        val status = statusRepository.findById(req.statusId)
+            .orElseThrow { IllegalArgumentException("ステータスが見つかりません: ${req.statusId}") }
+
         // 保存時にバージョン情報をチェックして古ければ楽観ロックのエラーを投げる
         val mergedTask = taskRepository.saveAndFlush(
-            Task(id = taskId, name = req.name, category = category, version = req.taskVersion)
+            Task(id = taskId, name = req.name, category = category, status = status, version = req.taskVersion)
         )
 
         // 詳細タスクが見つからない場合は例外を投げる
@@ -142,6 +160,8 @@ class TaskService(
             name = mergedTask.name,
             categoryId = mergedTask.category!!.id,
             categoryName = mergedTask.category!!.name,
+            statusId = mergedTask.status!!.id,
+            statusName = mergedTask.status!!.name,
             procedure = mergedDetail.procedure,
             comment = mergedDetail.comment,
             taskVersion = mergedTask.version,

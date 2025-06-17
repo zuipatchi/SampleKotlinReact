@@ -12,6 +12,8 @@ type TaskDetail = {
   name: string;
   categoryId: number;
   categoryName: string;
+  statusId: number;
+  statusName: string
   procedure: string;
   comment: string;
   taskVersion: number;
@@ -24,10 +26,17 @@ type Category = {
   name: string;
 };
 
+// ステータスの型
+type Status = {
+  id: number;
+  name: string;
+}
+
 // タスク編集用の型
 type TaskEdit = {
   name: string;
   categoryId: string;
+  statusId: string; 
   procedure: string;
   comment: string;
   taskVersion: number;
@@ -44,6 +53,7 @@ export default function TaskDetailPage() {
   const [task, setTask] = useState<TaskEdit>({
     name: "",
     categoryId: "",
+    statusId: "",
     procedure: "",
     comment: "",
     taskVersion: 0,
@@ -53,6 +63,9 @@ export default function TaskDetailPage() {
   
   // セレクトボックスで選択できるカテゴリーのstate
   const [categories, setCategories] = useState<Category[]>([]);
+
+  // セレクトボックスで選択できるステータスのstate
+  const [statuses, setStatuses] = useState<Status[]>([]);
   
   const [updateMessage, setUpdateMessage] = useState("");
   
@@ -67,9 +80,20 @@ export default function TaskDetailPage() {
       .catch(() => setCategories([]));
   }, [router]);
 
+  // ステータス一覧取得
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    fetch("http://localhost:8080/status/get", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => res.json())
+      .then((data) => setStatuses(data))
+      .catch(() => setStatuses([]));
+  }, [router]);
+
   // タスク詳細取得
   useEffect(() => {
-    if (!categories.length || !taskId) return;
+    if (!categories.length || !statuses.length || !taskId) return;
     const token = localStorage.getItem("token");
     fetch(`http://localhost:8080/task/detail/${taskId}`, {
       headers: { Authorization: `Bearer ${token}` },
@@ -82,6 +106,7 @@ export default function TaskDetailPage() {
         setTask({
           name: data.name,
           categoryId: String(data.categoryId),
+          statusId: String(data.statusId),
           procedure: data.procedure,
           comment: data.comment,
           taskVersion: Number(data.taskVersion),
@@ -89,10 +114,10 @@ export default function TaskDetailPage() {
         });
       })
       .catch((e) => alert(e));
-  }, [categories.length, taskId, router]);
+  }, [categories.length, statuses.length, taskId, router]);
 
   // ローディング表示
-  if (categories.length === 0) return <div>Loading...</div>;
+  if (categories.length === 0 || statuses.length === 0) return <div>Loading...</div>;
 
   // 入力時に行うバリデーション
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -127,6 +152,7 @@ export default function TaskDetailPage() {
       body: JSON.stringify({
         name: task.name,
         categoryId: Number(task.categoryId),
+        statusId: Number(task.statusId),
         procedure: task.procedure,
         comment: task.comment,
         taskVersion: task.taskVersion,
@@ -196,6 +222,26 @@ export default function TaskDetailPage() {
           </select>
           {errors.categoryId && (
             <span className="text-red-600 text-xs ml-2">{errors.categoryId}</span>
+          )}
+        </div>
+        {/* ステータス（セレクトボックス） */}
+        <div className="mb-4 flex items-center">
+          <label className="w-24 font-bold">ステータス</label>
+          <select
+            className="flex-1 p-2 rounded bg-white"
+            name="statusId"
+            value={task.statusId}
+            onChange={handleChange}
+          >
+            <option value="">選択してください</option>
+            {statuses.map(s => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+          {errors.statusId && (
+            <span className="text-red-600 text-xs ml-2">{errors.statusId}</span>
           )}
         </div>
         {/* 手順 */}

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useAuthGuard } from "../util/jwtUtil";
 
 // タスク型。一覧に表示するのは名前のみなのでカテゴリーは保持しない
-type Task = { id: number; name: string };
+type Task = { id: number; name: string; statusName: string };
 
 export default function Page() {
   // ログインチェック
@@ -26,6 +26,7 @@ export default function Page() {
     });
     if (res.ok) {
       const data = await res.json();
+      console.log(data)
       setTasks(data);
     }
   };
@@ -66,7 +67,10 @@ export default function Page() {
             <div className="flex flex-col gap-6 w-1/2">
               {leftColumn.map(task => (
                 <Link href={`/tasks/${task.id}`} key={task.id}>
-                  <div className="bg-gray-300 p-8 rounded">{task.name}</div>
+                  <div className="bg-gray-300 p-8 rounded">
+                    <div className="font-semibold">{task.name}</div>
+                    <div className="mt-2 text-sm text-gray-600">{task.statusName}</div>
+                  </div>
                 </Link>
               ))}
             </div>
@@ -74,8 +78,11 @@ export default function Page() {
             <div className="flex flex-col gap-6 w-1/2">
               {rightColumn.map(task => (
                 <Link href={`/tasks/${task.id}`} key={task.id}>
-                  <div className="bg-gray-300 p-8 rounded">{task.name}</div>
-                </Link>  
+                  <div className="bg-gray-300 p-8 rounded">
+                    <div className="font-semibold">{task.name}</div>
+                    <div className="mt-2 text-sm text-gray-600">{task.statusName}</div>
+                  </div>  
+                </Link>
               ))}
             </div>
           </div>

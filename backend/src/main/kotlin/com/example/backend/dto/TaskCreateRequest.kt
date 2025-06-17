@@ -13,6 +13,9 @@ data class TaskCreateRequest(
     @field:NotNull(message = "カテゴリーIDは必須です")
     val categoryId: Long,
 
+    @field:NotNull(message = "ステータスIDは必須です")
+    val statusId: Long,
+
     @field:Size(max = 255, message = "手順は255文字以内で入力してください")
     val procedure: String = "",
 

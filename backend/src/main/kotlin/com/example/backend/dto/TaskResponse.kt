@@ -6,5 +6,7 @@ data class TaskResponse(
     val name: String,
     val categoryId: Long,
     val categoryName: String,
+    val statusId: Long,
+    val statusName: String,
     val version: Long,
 )

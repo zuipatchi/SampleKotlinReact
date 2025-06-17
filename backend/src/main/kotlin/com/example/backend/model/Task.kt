@@ -20,6 +20,11 @@ data class Task(
     @JoinColumn(name = "mst_category_id", nullable = false)
     var category: Category? = null,
 
+    // ステータスID 外部キー
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "mst_status_id", nullable = false)
+    var status: Status? = null,
+
     // 楽観ロックに使用するバージョン情報
     @Version
     @Column(nullable = false)
