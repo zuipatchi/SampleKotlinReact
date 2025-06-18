@@ -4,6 +4,7 @@ import { Sidebar } from "../component/sidebar";
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useAuthGuard } from "../util/jwtUtil";
+import { Pagination } from "../component/pagination";
 
 // タスク型。一覧に表示するのは名前のみなのでカテゴリーは保持しない
 type Task = { id: number; name: string; statusName: string };
@@ -45,9 +46,11 @@ export default function Page() {
     if (token) getTasks(token);
   }, [getTasks]);
 
-  // ページング計算
+  // 現在のページにおける最後のアイテムの配列のインデックス
   const indexOfLast = currentPage * tasksPerPage;
+  // 現在のページにおける最初のアイテムの配列のインデックス
   const indexOfFirst = indexOfLast - tasksPerPage;
+  // 現在のページに表示するタスク
   const currentTasks = tasks.slice(indexOfFirst, indexOfLast);
 
   // idが偶数の場合に左カラム、奇数の場合に右にカラムに表示する
@@ -351,36 +354,12 @@ export default function Page() {
               完了にする
             </button>
           </div>
-
           {/* ページネーション */}
-          <div className="flex gap-2 mt-6">
-            <button
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage(currentPage - 1)}
-              className="px-2 py-1 bg-gray-200 rounded disabled:opacity-50 enabled:hover:cursor-pointer"
-            >
-              前へ
-            </button>
-            {/* 各ページへのリンク */}
-            {Array.from({ length: totalPages }, (_, i) => (
-              <button
-                key={i + 1}
-                onClick={() => setCurrentPage(i + 1)}
-                className={`px-2 py-1 rounded ${
-                  currentPage === i + 1 ? "bg-blue-500 text-white" : "bg-gray-200"
-                } enabled:hover:cursor-pointer`}
-              >
-                {i + 1}
-              </button>
-            ))}
-            <button
-              disabled={currentPage === totalPages}
-              onClick={() => setCurrentPage(currentPage + 1)}
-              className="px-2 py-1 bg-gray-200 rounded disabled:opacity-50 enabled:hover:cursor-pointer"
-            >
-              次へ
-            </button>
-          </div>
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+          />
         </main>
       </div>
     </div>
