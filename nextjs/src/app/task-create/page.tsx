@@ -99,21 +99,7 @@ export default function TaskCreatePage() {
     })
       .then(res => res.json())
       .then(data => {
-        // 配列だったらそのまま
-        if (Array.isArray(data)) {
           setCategories(data);
-        }
-        // オブジェクトならプロパティから取り出す
-        else if (Array.isArray(data.categories)) {
-          setCategories(data.categories);
-        }
-        // どちらでもなければ空配列
-        else {
-          setCategories([]);
-        }
-      })
-      .catch(err => {
-        console.error(err);
       });
 
   }, []);
