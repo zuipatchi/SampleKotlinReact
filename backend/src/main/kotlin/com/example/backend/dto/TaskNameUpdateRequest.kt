@@ -2,8 +2,10 @@ package com.example.backend.dto
 
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
+import jakarta.validation.constraints.NotBlank
 
-// タスクの名前のみ一括更新する際に使われるリクエスト
+
+// タスクの名前のみ一括更新する際に使われるリクエストDTO
 data class TaskNameUpdateRequest(
     @field:NotNull(message = "タスクIDは必須です")
     val id: Long,

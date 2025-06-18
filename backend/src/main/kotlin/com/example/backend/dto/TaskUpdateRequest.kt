@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
 
-// タスク更新用に使われるリクエスト
+// タスク更新用に使われるリクエストDTO
 data class TaskUpdateRequest(
     // 名称
     @field:NotBlank(message = "タスク名は必須です")
