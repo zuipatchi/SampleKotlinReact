@@ -5,6 +5,7 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useAuthGuard } from "../util/jwtUtil";
 import { Pagination } from "../component/pagination";
+import { TaskCard } from "../component/TaskCard";
 
 // タスク型。一覧に表示するのは名前のみなのでカテゴリーは保持しない
 type Task = { id: number; name: string; statusName: string };
@@ -84,7 +85,7 @@ export default function Page() {
     [selectedTasks, getTasks]
   );
 
-  // 一括編集開始
+  // タスク名の一括編集開始
   const startBulkEdit = () => {
     const copy: Record<number, string> = {};
     tasks.forEach((t) => {
@@ -94,7 +95,7 @@ export default function Page() {
     setIsEditingAll(true);
   };
 
-  // 一括編集キャンセル
+  // タスク名の一括編集キャンセル
   const cancelBulkEdit = () => {
     setIsEditingAll(false);
     setEditingNames({});
@@ -118,6 +119,18 @@ export default function Page() {
     );
     await getTasks(token);
     cancelBulkEdit();
+  };
+
+  // チェックボックスにチェックが入っているかを管理するハンドラ
+  const toggleSelect = (id: number) => {
+    setSelectedTasks((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  // 各タスクの編集中のタスク名情報を保持するハンドラ
+  const changeName = (id: number, name: string) => {
+    setEditingNames((prev) => ({ ...prev, [id]: name }));
   };
 
   return (
@@ -164,172 +177,38 @@ export default function Page() {
             </div>
           </div>
 
-          {/* 2カラムのタスクリスト */}
+          {/* タスクリスト：左右２カラム */}
           <div className="flex w-4/5 gap-8">
-            {/* 左カラム */}
             <div className="flex flex-col gap-6 w-1/2">
-              {leftColumn.map((task) => {
-                if (isEditingAll) {
-                  // 一括編集モード：リンクなし
-                  return (
-                    <div
-                      key={task.id}
-                      className="
-                        bg-gray-300 p-8 rounded w-full
-                        flex flex-col gap-4
-                      "
-                    >
-                      {/* タスク名編集input フィールド*/}
-                      <input
-                        type="text"
-                        value={editingNames[task.id] ?? ""}
-                        onChange={(e) =>
-                          setEditingNames((prev) => ({
-                            ...prev,
-                            [task.id]: e.target.value,
-                          }))
-                        }
-                        className="w-full border rounded px-2 py-1 font-semibold"
-                      />
-
-                      {/* チェック＋ステータス */}
-                      <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <input
-                          type="checkbox"
-                          checked={selectedTasks.includes(task.id)}
-                          onClick={(e) => e.stopPropagation()}
-                          onChange={() => {
-                            setSelectedTasks((prev) =>
-                              prev.includes(task.id)
-                                ? prev.filter((x) => x !== task.id)
-                                : [...prev, task.id]
-                            );
-                          }}
-                          className="h-5 w-5 bg-white rounded"
-                        />
-                        <span>ステータス：{task.statusName}</span>
-                      </div>
-                    </div>
-                  );
-                } else {
-                  // 通常モード：カード全体をリンク
-                  return (
-                    <Link
-                      key={task.id}
-                      href={`/tasks/${task.id}`}
-                      className="
-                        bg-gray-300 p-8 rounded w-full
-                        flex flex-col gap-4
-                        no-underline hover:shadow-md
-                        cursor-pointer
-                      "
-                    >
-                      <div className="font-semibold">{task.name}</div>
-                      <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <input
-                          type="checkbox"
-                          checked={selectedTasks.includes(task.id)}
-                      // onClickではなくonChangeで処理する
-                          onClick={(e) => e.stopPropagation()}
-                          onChange={() => {
-                            setSelectedTasks((prev) =>
-                              prev.includes(task.id)
-                                ? prev.filter((x) => x !== task.id)
-                                : [...prev, task.id]
-                            );
-                          }}
-                          className="h-5 w-5 bg-white rounded"
-                        />
-                        <span>ステータス：{task.statusName}</span>
-                      </div>
-                    </Link>
-                  );
-                }
-              })}
+              {/* 左カラム */}
+              {leftColumn.map(task => (
+                <TaskCard
+                  key={task.id}
+                  task={task}
+                  isEditingAll={isEditingAll}
+                  editingName={editingNames[task.id] ?? task.name}
+                  onNameChange={changeName}
+                  selected={selectedTasks.includes(task.id)}
+                  onSelectToggle={toggleSelect}
+                />
+              ))}
             </div>
-
-            {/* 右カラム */}
             <div className="flex flex-col gap-6 w-1/2">
-              {rightColumn.map((task) => {
-                if (isEditingAll) {
-                  // 一括編集モード：リンクなし
-                  return (
-                    <div
-                      key={task.id}
-                      className="
-                        bg-gray-300 p-8 rounded w-full
-                        flex flex-col gap-4
-                      "
-                    >
-                      {/* タスク名編集時は input フィールド */}
-                      <input
-                        type="text"
-                        value={editingNames[task.id] ?? ""}
-                        onChange={(e) =>
-                          setEditingNames((prev) => ({
-                            ...prev,
-                            [task.id]: e.target.value,
-                          }))
-                        }
-                        className="w-full border rounded px-2 py-1 font-semibold"
-                      />
-
-                      {/* チェック＋ステータス */}
-                      <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <input
-                          type="checkbox"
-                          checked={selectedTasks.includes(task.id)}
-                          onClick={(e) => e.stopPropagation()}
-                          onChange={() => {
-                            setSelectedTasks((prev) =>
-                              prev.includes(task.id)
-                                ? prev.filter((x) => x !== task.id)
-                                : [...prev, task.id]
-                            );
-                          }}
-                          className="h-5 w-5 bg-white rounded"
-                        />
-                        <span>ステータス：{task.statusName}</span>
-                      </div>
-                    </div>
-                  );
-                } else {
-                  // 通常モード：カード全体をリンクに
-                  return (
-                    <Link
-                      key={task.id}
-                      href={`/tasks/${task.id}`}
-                      className="
-                        bg-gray-300 p-8 rounded w-full
-                        flex flex-col gap-4
-                        no-underline hover:shadow-md
-                        cursor-pointer
-                      "
-                    >
-                      <div className="font-semibold">{task.name}</div>
-                      <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <input
-                          type="checkbox"
-                          checked={selectedTasks.includes(task.id)}
-                      // onClickではなくonChangeで処理する
-                          onClick={(e) => e.stopPropagation()}
-                          onChange={() => {
-                            setSelectedTasks((prev) =>
-                              prev.includes(task.id)
-                                ? prev.filter((x) => x !== task.id)
-                                : [...prev, task.id]
-                            );
-                          }}
-                          className="h-5 w-5 bg-white rounded"
-                        />
-                        <span>ステータス：{task.statusName}</span>
-                      </div>
-                    </Link>
-                  );
-                }
-              })}
+              {/* 右カラム */}
+              {rightColumn.map(task => (
+                <TaskCard
+                  key={task.id}
+                  task={task}
+                  isEditingAll={isEditingAll}
+                  editingName={editingNames[task.id] ?? task.name}
+                  onNameChange={changeName}
+                  selected={selectedTasks.includes(task.id)}
+                  onSelectToggle={toggleSelect}
+                />
+              ))}
             </div>
           </div>
+          
           {/* ステータス一括変更ボタン */}
           <div className="flex gap-2 mb-6 mt-6">
             <button
