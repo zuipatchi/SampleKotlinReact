@@ -1,5 +1,6 @@
 package com.example.backend.config
 
+import com.example.backend.exception.TaskNotFoundException
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
@@ -15,6 +16,7 @@ data class ErrorResponse(val message: String)
  * - メールアドレスの重複時エラー
  * - 楽観ロックエラー
  * - 予期しないエラー
+ * - タスク未検出エラー
  */
 @RestControllerAdvice
 class GlobalExceptionHandler {
@@ -33,6 +35,14 @@ class GlobalExceptionHandler {
         logger.warn("楽観ロックエラー", e)
         return ResponseEntity.status(HttpStatus.CONFLICT)
             .body(ErrorResponse("他のユーザーが先に更新しています。再読み込みしてください"))
+    }
+
+    @ExceptionHandler(TaskNotFoundException::class)
+    fun handleTaskNotFound(e: TaskNotFoundException): ResponseEntity<ErrorResponse> {
+        logger.warn("タスク未検出", e)
+        return ResponseEntity
+            .status(HttpStatus.NOT_FOUND)
+            .body(ErrorResponse(e.message ?: "タスクが見つかりませんでした"))
     }
 
     @ExceptionHandler(Exception::class)

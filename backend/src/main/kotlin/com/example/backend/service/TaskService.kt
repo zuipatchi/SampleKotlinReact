@@ -6,15 +6,19 @@ import com.example.backend.dto.TaskCreateRequest
 import com.example.backend.dto.TaskUpdateRequest
 import com.example.backend.dto.TaskResponse
 import com.example.backend.dto.TaskDetailResponse
+import com.example.backend.dto.StatusUpdateRequest
 import com.example.backend.repository.TaskRepository
 import com.example.backend.repository.TaskDetailRepository
 import com.example.backend.repository.CategoryRepository
 import com.example.backend.repository.StatusRepository
+import com.example.backend.exception.TaskNotFoundException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.orm.ObjectOptimisticLockingFailureException
+import org.springframework.web.server.ResponseStatusException
+import org.springframework.data.domain.Sort
 import java.time.format.DateTimeFormatter
 import java.time.LocalDateTime
-import org.springframework.orm.ObjectOptimisticLockingFailureException
 
 // タスクに関するビジネスロジックを提供するサービスクラス
 @Service
@@ -31,7 +35,7 @@ class TaskService(
      * @return タスク情報のリスト
      */
     fun getAllTasks(): List<TaskResponse> {
-        val tasks = taskRepository.findAll()
+        val tasks = taskRepository.findAll(Sort.by(Sort.Direction.ASC, "id"))
         return tasks.map { task ->
             val category = task.category!!
             val status = task.status!!
@@ -167,6 +171,29 @@ class TaskService(
             taskVersion = mergedTask.version,
             taskDetailVersion = mergedDetail.version
         )
+    }
+
+
+    /**
+     * リクエストを元にタスクのステータスを一括変更する
+     */
+    @Transactional
+    fun updateStatus(req: StatusUpdateRequest) {
+        val tasks = taskRepository.findAllById(req.ids)
+
+        // 取得したタスクのサイズがリクエストと合わなければエラー処理
+        if (tasks.size != req.ids.size) {
+            val foundIds = tasks.map { it.id }.toSet()
+            val missing = req.ids.filterNot { it in foundIds }
+            throw TaskNotFoundException("タスクが見つかりませんでした: $missing")
+        }
+
+        // ステータスが見つからない場合は例外を投げる
+        val newStatus = statusRepository.findById(req.statusId)
+            .orElseThrow { IllegalArgumentException("ステータスが見つかりません: ${req.statusId}") }
+
+        tasks.forEach { it.status= newStatus }
+        taskRepository.saveAll(tasks)
     }
 
     /**
