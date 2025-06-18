@@ -4,6 +4,7 @@ import com.example.backend.dto.TaskCreateRequest
 import com.example.backend.dto.TaskUpdateRequest
 import com.example.backend.dto.TaskResponse
 import com.example.backend.dto.TaskDetailResponse
+import com.example.backend.dto.TaskNameUpdateRequest
 import com.example.backend.dto.StatusUpdateRequest
 import com.example.backend.service.TaskService
 import org.springframework.http.ResponseEntity
@@ -57,6 +58,15 @@ class TaskController(
     @PutMapping("/update/status")
     fun updateStatus(@RequestBody @Valid req: StatusUpdateRequest): ResponseEntity<Void> {
         taskService.updateStatus(req)
+        return ResponseEntity.noContent().build()
+    }
+
+    /**
+     * タスクの名前のみを一括変更するエンドポイント
+     */
+    @PutMapping("/update/name")
+    fun updateName(@RequestBody @Valid req: TaskNameUpdateRequest): ResponseEntity<Void> {
+        taskService.updateName(req)
         return ResponseEntity.noContent().build()
     }
 

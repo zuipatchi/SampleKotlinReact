@@ -6,6 +6,7 @@ import com.example.backend.dto.TaskCreateRequest
 import com.example.backend.dto.TaskUpdateRequest
 import com.example.backend.dto.TaskResponse
 import com.example.backend.dto.TaskDetailResponse
+import com.example.backend.dto.TaskNameUpdateRequest
 import com.example.backend.dto.StatusUpdateRequest
 import com.example.backend.repository.TaskRepository
 import com.example.backend.repository.TaskDetailRepository
@@ -194,6 +195,17 @@ class TaskService(
 
         tasks.forEach { it.status= newStatus }
         taskRepository.saveAll(tasks)
+    }
+    /**
+     * IDを元にタスク名のみ変更する
+     */
+    @Transactional
+    fun updateName(req: TaskNameUpdateRequest) {
+        val task = taskRepository.findById(req.id)
+            .orElseThrow { TaskNotFoundException("タスクが見つかりません: ${req.id}") }
+
+        task.name = req.name
+        taskRepository.saveAndFlush(task)
     }
 
     /**
