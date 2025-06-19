@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useAuthGuard } from "../util/jwtUtil";
 import { Pagination } from "../component/pagination";
 import { TaskCard } from "../component/TaskCard";
+import { nameValidate } from "../util/taskValidators";
 
 // タスク型。一覧に表示するのは名前とステータスなのでカテゴリーは保持しない
 type Task = { id: number; name: string; statusName: string; version: number; };
@@ -109,12 +110,14 @@ export default function Page() {
     });
     setEditingNames(copy);
     setIsEditingAll(true);
+    setErrorMessage("");
   };
 
   // タスク名の一括編集キャンセル
   const cancelBulkEdit = () => {
     setIsEditingAll(false);
     setEditingNames({});
+    setErrorMessage("");
   };
 
   // 一括編集保存
@@ -138,7 +141,17 @@ export default function Page() {
       return original !== u.name;
     });
 
-    // 変更なしなら即終了
+    // バリデーションエラーなら保存しない
+    let error = "";
+    updates.map((u) => {
+      error = nameValidate(u.name);
+    })
+    if (error !== ""){
+      setErrorMessage(error);
+      return;
+    } 
+
+    // 変更なしなら終了
     if (updates.length === 0) {
       setIsEditingAll(false);
       setErrorMessage("タスク名の変更はありませんでした。");

@@ -1,5 +1,4 @@
-// utils/validators.ts
-
+// タスクを格納する型
 export type Task = {
   name: string;
   categoryId: string;
@@ -8,6 +7,7 @@ export type Task = {
   comment: string;
 };
 
+// エラーを格納する型
 export type TaskInputErrors = {
   name?: string;
   categoryId?: string;
@@ -59,4 +59,15 @@ export function submitValidate(input: Task): TaskInputErrors {
     errors.comment = "備考は255文字以内で入力してください";
   }
   return errors;
+}
+
+// タスク名一括変更で使うバリデーション
+export function nameValidate(name: string): string {
+  let error = "";
+  if (!name.trim()) {
+    error = "タスク名は必須です";
+  } else if (name.length > 255) {
+    error =  "タスク名は255文字以内で入力してください";
+  }
+  return error;
 }
