@@ -232,7 +232,7 @@ export default function Page() {
               ) : (
                 <button
                   onClick={startBulkEdit}
-                  className="px-4 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 hover:cursor-pointer"
+                  className="px-4 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 cursor-pointer"
                 >
                   タスク名編集
                 </button>
@@ -283,21 +283,21 @@ export default function Page() {
             <button
               onClick={() => handleStatusChange(1)}
               disabled={selectedTasks.length === 0}
-              className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
+              className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50 hover:bg-gray-300 cursor-pointer"
             >
               未着手にする
             </button>
             <button
               onClick={() => handleStatusChange(2)}
               disabled={selectedTasks.length === 0}
-              className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
+              className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50 hover:bg-gray-300 cursor-pointer"
             >
               着手にする
             </button>
             <button
               onClick={() => handleStatusChange(3)}
               disabled={selectedTasks.length === 0}
-              className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
+              className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50 hover:bg-gray-300 cursor-pointer"
             >
               完了にする
             </button>

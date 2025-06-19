@@ -351,21 +351,21 @@ export default function TaskDetailPage() {
         <div className="flex justify-between">
           {/* 削除ボタン */}
           <button
-            className="bg-gray-400 px-6 py-2 rounded font-bold cursor-pointer"
+            className="bg-gray-400 px-6 py-2 rounded font-bold cursor-pointer hover:bg-gray-500"
             onClick={handleDelete}
           >
             削除
           </button>
           {/* CSVダウンロードボタン */}
           <button
-            className="bg-gray-400 px-6 py-2 rounded font-bold ml-2 mr-1 cursor-pointer"
+            className="bg-gray-400 px-6 py-2 rounded font-bold ml-2 mr-1 cursor-pointer hover:bg-gray-500"
             onClick={handleDownloadCSV}
           >
             CSV ダウンロード
           </button>
           {/* PDFダウンロードボタン */}
           <button
-            className="bg-gray-400 px-6 py-2 rounded font-bold ml-1 mr-2 cursor-pointer"
+            className="bg-gray-400 px-6 py-2 rounded font-bold ml-1 mr-2 cursor-pointer hover:bg-gray-500"
             onClick={handleDownloadPDF}
           >
             PDF ダウンロード
