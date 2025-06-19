@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { inputValidate, submitValidate, TaskInputErrors } from "../../util/taskValidators";
 import Link from 'next/link';
 import { useAuthGuard } from "@/app/util/jwtUtil";
+import { toPng } from "html-to-image";
+import { jsPDF } from "jspdf";
 
 // タスク詳細の型
 type TaskDetail = {
@@ -180,9 +182,58 @@ export default function TaskDetailPage() {
     router.push("/tasks");
   };
 
+  // CSV ダウンロード機能
+  const handleDownloadCSV = () => {
+    if (!taskId) return;
+    // ヘッダー行
+    const headers = ["id","name","categoryId","statusId","procedure","comment","taskVersion","taskDetailVersion"];
+    // データ行
+    const row = [
+      taskId,
+      task.name,
+      task.categoryId,
+      task.statusId,
+      task.procedure,
+      task.comment,
+      task.taskVersion,
+      task.taskDetailVersion,
+    ];
+    const csv = [headers.join(","), row.join(",")].join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `task_${taskId}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // PDFダウンロード機能
+  const handleDownloadPDF = async () => {
+      if (!taskId) return;
+      const node = document.getElementById("task-detail-container");
+      if (!node) return;
+
+      try {
+        // 2倍解像度でイメージ化
+        const dataUrl = await toPng(node, { pixelRatio: 2 });
+        const pdf = new jsPDF({ orientation: "portrait" });
+        // 画像プロパティ取得
+        const { width: imgW, height: imgH } = pdf.getImageProperties(dataUrl);
+        // PDF 用サイズ計算
+        const pdfW = pdf.internal.pageSize.getWidth();
+        const pdfH = (imgH * pdfW) / imgW;
+        pdf.addImage(dataUrl, "PNG", 0, 0, pdfW, pdfH);
+        pdf.save(`task_${taskId}.pdf`);
+      } catch (e) {
+        console.error("PDF生成エラー:", e);
+        alert("PDFの生成に失敗しました。ブラウザのコンソールを確認してください。");
+      }
+    };
+
   return (
-    <div className="flex flex-col items-center min-h-[100vh] bg-cyan-100 pt-12">
-      <div className="bg-gray-300 p-8 rounded-md min-w-[340px] mb-2">
+    <div id="task-detail-container" className="flex flex-col items-center min-h-[100vh] bg-cyan-100 pt-12">
+      <div className="bg-gray-300 p-8 rounded-md min-w-[px] mb-2">
         <div className="mb-4 text-sm">{updateMessage}</div>
         <h2 className="text-center text-lg font-semibold mb-4">タスク詳細</h2>
         {/* エラー表示 */}
@@ -277,6 +328,20 @@ export default function TaskDetailPage() {
             onClick={handleDelete}
           >
             削除
+          </button>
+          {/* CSVダウンロードボタン */}
+          <button
+            className="bg-gray-400 px-6 py-2 rounded font-bold ml-2 mr-1 cursor-pointer"
+            onClick={handleDownloadCSV}
+          >
+              CSV ダウンロード
+          </button>
+          {/* PDFダウンロードボタン */}
+          <button
+            className="bg-gray-400 px-6 py-2 rounded font-bold ml-1 mr-2 cursor-pointer"
+            onClick={handleDownloadPDF}
+          >
+            PDF ダウンロード
           </button>
           {/* 更新ボタン */}
           <button
