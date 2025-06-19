@@ -66,7 +66,7 @@ class TaskController(
      */
     @PutMapping("/update/name")
     fun updateName(@RequestBody @Valid req: TaskNameUpdateRequest): ResponseEntity<Void> {
-        taskService.updateName(req)
+        taskService.updateNames(req)
         return ResponseEntity.noContent().build()
     }
 

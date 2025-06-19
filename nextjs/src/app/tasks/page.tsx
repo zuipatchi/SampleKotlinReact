@@ -121,21 +121,53 @@ export default function Page() {
   const saveBulkEdit = async () => {
     const token = localStorage.getItem("token");
     if (!token) return;
-    await Promise.all(
-      Object.entries(editingNames).map(async ([id, name]) => {
-        await fetch("http://localhost:8080/task/update/name", {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ id: Number(id), name }),
-        });
-      })
-    );
-    await getTasks(token);
-    cancelBulkEdit();
-  };
+
+    // 1) 編集しているか、してないかに関わらず編集後の名前と id と version をまとめる
+    const allUpdates = Object.entries(editingNames).map(([id, name]) => {
+    const t = tasks.find((t) => t.id === Number(id))!;
+    return {
+      id: Number(id),
+      name,
+      version: t.version,
+    };
+  });
+
+    // 2) 実際に変更があったものだけフィルターする
+    const updates = allUpdates.filter((u) => {
+      const original = tasks.find((t) => t.id === u.id)?.name;
+      return original !== u.name;
+    });
+
+    // 変更なしなら即終了
+    if (updates.length === 0) {
+      setIsEditingAll(false);
+      setErrorMessage("タスク名の変更はありませんでした。");
+      return;
+    }
+    //APIを叩いて変更をDBに保存する
+    const res =   await fetch("http://localhost:8080/task/update/name", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({updates}),
+      });
+
+      if (res.ok) {
+      // タスクを再取得して画面を更新
+        await getTasks(token);
+        // 編集モードを終える
+        cancelBulkEdit();
+      } else if(res.status === 409) {
+        // 楽観ロックエラー時
+        setErrorMessage("他のユーザーが先に更新しています。再読み込みしてください。")
+      }
+      else {
+        const text = await res.text();
+        setErrorMessage(`タスク名更新に失敗しました：${text}`);
+      }
+    };
 
   // チェックボックスにチェックが入っているかを管理するハンドラ
   const toggleSelect = (id: number) => {

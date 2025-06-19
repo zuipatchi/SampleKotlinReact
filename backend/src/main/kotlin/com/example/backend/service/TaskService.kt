@@ -12,16 +12,10 @@ import com.example.backend.repository.TaskRepository
 import com.example.backend.repository.TaskDetailRepository
 import com.example.backend.repository.CategoryRepository
 import com.example.backend.repository.StatusRepository
-import com.example.backend.exception.TaskNotFoundException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.orm.ObjectOptimisticLockingFailureException
-import org.springframework.web.server.ResponseStatusException
 import org.springframework.data.domain.Sort
-import org.springframework.http.HttpStatus
-import java.time.format.DateTimeFormatter
-import java.time.LocalDateTime
-import jakarta.persistence.OptimisticLockException
 
 // タスクに関するビジネスロジックを提供するサービスクラス
 @Service
@@ -186,14 +180,17 @@ class TaskService(
         // 新ステータス取得。存在しなければエラー
         val newStatus = statusRepository.findById(req.statusId)
             .orElseThrow { IllegalArgumentException("ステータスが見つかりません: ${req.statusId}") }
-
-        // 各 updateInfo ごとにエンティティをマージ
+            
+        
         req.updates.forEach { info ->
+            val ref = taskRepository.getReferenceById(info.id)
+            
+            // ステータスとバージョンのみ更新。バージョン情報の整合性が取れない場合は楽観ロックエラーとなる
             taskRepository.saveAndFlush(
                 Task(
-                    id = info.id,
-                    name = taskRepository.getReferenceById(info.id).name, // name 等の必須フィールドを保持
-                    category = taskRepository.getReferenceById(info.id).category,
+                    id = ref.id,
+                    name = ref.name, 
+                    category = ref.category,
                     status = newStatus,
                     version = info.version
                 )
@@ -202,16 +199,27 @@ class TaskService(
     }
 
     /**
-     * IDを元にタスク名のみ変更する
+     * リクエストを元にタスク名を一括変更する
+     * - バージョン不整合なら 409 Conflictを返す
      */
     @Transactional
-    fun updateName(req: TaskNameUpdateRequest) {
-        val task = taskRepository.findById(req.id)
-            .orElseThrow { TaskNotFoundException("タスクが見つかりません: ${req.id}") }
+    fun updateNames(req: TaskNameUpdateRequest) {
+        req.updates.forEach { info ->
+            val ref = taskRepository.getReferenceById(info.id)
 
-        task.name = req.name
-        taskRepository.saveAndFlush(task)
+            // 名前とバージョンのみ更新。バージョン情報の整合性が取れない場合は楽観ロックエラーとなる
+            taskRepository.saveAndFlush(
+                Task(
+                    id       = ref.id,
+                    name     = info.name,    
+                    category = ref.category, 
+                    status   = ref.status,   
+                    version  = info.version
+                )
+            )
+        }
     }
+
 
     /**
      * タスクIDを元にタスクと詳細タスクを削除する
