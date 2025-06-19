@@ -1,6 +1,6 @@
-"use client";
-import React from "react";
-import Link from "next/link";
+'use client';
+import React from 'react';
+import Link from 'next/link';
 
 // タスクの基本情報を表す型定義
 // id: 一意のタスク識別子
@@ -63,7 +63,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
   // ■ 通常モード時の表示
   return (
     <Link
-      href={`/tasks/${task.id}`}  // タスク詳細ページへのリンク
+      href={`/tasks/${task.id}`} // タスク詳細ページへのリンク
       className="bg-gray-300 p-8 rounded w-full flex flex-col gap-4 no-underline hover:shadow-md cursor-pointer"
     >
       {/* タスク名を太字で表示 */}

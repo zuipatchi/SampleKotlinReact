@@ -1,15 +1,15 @@
-"use client";
-import { Header } from "../component/header";
-import { Sidebar } from "../component/sidebar";
-import { useEffect, useState, useCallback } from "react";
-import Link from "next/link";
-import { useAuthGuard } from "../util/jwtUtil";
-import { Pagination } from "../component/pagination";
-import { TaskCard } from "../component/TaskCard";
-import { nameValidate } from "../util/taskValidators";
+'use client';
+import { Header } from '../component/header';
+import { Sidebar } from '../component/sidebar';
+import { useEffect, useState, useCallback } from 'react';
+import Link from 'next/link';
+import { useAuthGuard } from '../util/jwtUtil';
+import { Pagination } from '../component/pagination';
+import { TaskCard } from '../component/TaskCard';
+import { nameValidate } from '../util/taskValidators';
 
 // タスク型。一覧に表示するのは名前とステータスなのでカテゴリーは保持しない
-type Task = { id: number; name: string; statusName: string; version: number; };
+type Task = { id: number; name: string; statusName: string; version: number };
 
 export default function Page() {
   // ログインチェック
@@ -28,13 +28,13 @@ export default function Page() {
   const [editingNames, setEditingNames] = useState<Record<number, string>>({});
 
   // エラーメッセージ表示用のstate
-  const [errorMessage, setErrorMessage] = useState<string>("");
+  const [errorMessage, setErrorMessage] = useState<string>('');
 
   // 全てのタスクを取得
   const getTasks = useCallback(
     async (token: string) => {
-      const res = await fetch("http://localhost:8080/task/get", {
-        method: "GET",
+      const res = await fetch('http://localhost:8080/task/get', {
+        method: 'GET',
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
@@ -47,7 +47,7 @@ export default function Page() {
 
   // 初回ロードで全てのタスクを取得
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem('token');
     if (token) getTasks(token);
   }, [getTasks]);
 
@@ -59,14 +59,14 @@ export default function Page() {
   const currentTasks = tasks.slice(indexOfFirst, indexOfLast);
 
   // idが偶数の場合に左カラム、奇数の場合に右にカラムに表示する
-  const leftColumn  = currentTasks.filter((_, i) => i % 2 === 0);
+  const leftColumn = currentTasks.filter((_, i) => i % 2 === 0);
   const rightColumn = currentTasks.filter((_, i) => i % 2 === 1);
   const totalPages = Math.ceil(tasks.length / tasksPerPage);
 
   // チェックされたタスクのステータスを一括変更
   const handleStatusChange = useCallback(
     async (statusId: number) => {
-      const token = localStorage.getItem("token");
+      const token = localStorage.getItem('token');
       if (!token || selectedTasks.length === 0) return;
 
       // 選択中タスクごとに { id, statusId, version } の配列を作成
@@ -74,27 +74,28 @@ export default function Page() {
         const task = tasks.find((t) => t.id === id);
         return {
           id,
-          version: task?.version ?? 0,  // version が取れない場合は 0（あるいは適切なデフォルト）を入れる
+          version: task?.version ?? 0, // version が取れない場合は 0（あるいは適切なデフォルト）を入れる
         };
       });
-      const res = await fetch("http://localhost:8080/task/update/status", {
-        method: "PUT",
+      const res = await fetch('http://localhost:8080/task/update/status', {
+        method: 'PUT',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ updates, statusId }),
       });
       if (res.ok) {
-      // タスクを再取得して画面を更新
+        // タスクを再取得して画面を更新
         await getTasks(token);
-      // 全てのタスクのチェックを解除
+        // 全てのタスクのチェックを解除
         setSelectedTasks([]);
-      } else if(res.status === 409) {
+      } else if (res.status === 409) {
         // 楽観ロックエラー時
-        setErrorMessage("他のユーザーが先に更新しています。再読み込みしてください。")
-      }
-      else {
+        setErrorMessage(
+          '他のユーザーが先に更新しています。再読み込みしてください。'
+        );
+      } else {
         const text = await res.text();
         setErrorMessage(`ステータス更新に失敗しました：${text}`);
       }
@@ -110,30 +111,30 @@ export default function Page() {
     });
     setEditingNames(copy);
     setIsEditingAll(true);
-    setErrorMessage("");
+    setErrorMessage('');
   };
 
   // タスク名の一括編集キャンセル
   const cancelBulkEdit = () => {
     setIsEditingAll(false);
     setEditingNames({});
-    setErrorMessage("");
+    setErrorMessage('');
   };
 
   // 一括編集保存
   const saveBulkEdit = async () => {
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem('token');
     if (!token) return;
 
     // 1) 編集しているか、してないかに関わらず編集後の名前と id と version をまとめる
     const allUpdates = Object.entries(editingNames).map(([id, name]) => {
-    const t = tasks.find((t) => t.id === Number(id))!;
-    return {
-      id: Number(id),
-      name,
-      version: t.version,
-    };
-  });
+      const t = tasks.find((t) => t.id === Number(id))!;
+      return {
+        id: Number(id),
+        name,
+        version: t.version,
+      };
+    });
 
     // 2) 実際に変更があったものだけフィルターする
     const updates = allUpdates.filter((u) => {
@@ -142,45 +143,46 @@ export default function Page() {
     });
 
     // バリデーションエラーなら保存しない
-    let error = "";
+    let error = '';
     updates.map((u) => {
       error = nameValidate(u.name);
-    })
-    if (error !== ""){
+    });
+    if (error !== '') {
       setErrorMessage(error);
       return;
-    } 
+    }
 
     // 変更なしなら終了
     if (updates.length === 0) {
       setIsEditingAll(false);
-      setErrorMessage("タスク名の変更はありませんでした。");
+      setErrorMessage('タスク名の変更はありませんでした。');
       return;
     }
     //APIを叩いて変更をDBに保存する
-    const res =   await fetch("http://localhost:8080/task/update/name", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({updates}),
-      });
+    const res = await fetch('http://localhost:8080/task/update/name', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ updates }),
+    });
 
-      if (res.ok) {
+    if (res.ok) {
       // タスクを再取得して画面を更新
-        await getTasks(token);
-        // 編集モードを終える
-        cancelBulkEdit();
-      } else if(res.status === 409) {
-        // 楽観ロックエラー時
-        setErrorMessage("他のユーザーが先に更新しています。再読み込みしてください。")
-      }
-      else {
-        const text = await res.text();
-        setErrorMessage(`タスク名更新に失敗しました：${text}`);
-      }
-    };
+      await getTasks(token);
+      // 編集モードを終える
+      cancelBulkEdit();
+    } else if (res.status === 409) {
+      // 楽観ロックエラー時
+      setErrorMessage(
+        '他のユーザーが先に更新しています。再読み込みしてください。'
+      );
+    } else {
+      const text = await res.text();
+      setErrorMessage(`タスク名更新に失敗しました：${text}`);
+    }
+  };
 
   // チェックボックスにチェックが入っているかを管理するハンドラ
   const toggleSelect = (id: number) => {
@@ -200,12 +202,12 @@ export default function Page() {
       <div className="flex flex-1">
         <Sidebar />
         <main className="flex-1 bg-cyan-100 flex flex-col items-center pt-16">
-        {/* エラーメッセージ表示用 */}
-        {errorMessage && (
-          <div className="w-4/5 mb-4 text-center text-sm text-red-600">
-            {errorMessage}
-          </div>
-        )}
+          {/* エラーメッセージ表示用 */}
+          {errorMessage && (
+            <div className="w-4/5 mb-4 text-center text-sm text-red-600">
+              {errorMessage}
+            </div>
+          )}
           {/* タイトル＆一括編集・作成 */}
           <div className="flex w-4/5 mb-4 items-center">
             <div className="flex-1 text-center text-xl font-semibold">
@@ -248,7 +250,7 @@ export default function Page() {
           <div className="flex w-4/5 gap-8">
             <div className="flex flex-col gap-6 w-1/2">
               {/* 左カラム */}
-              {leftColumn.map(task => (
+              {leftColumn.map((task) => (
                 <TaskCard
                   key={task.id}
                   task={task}
@@ -262,7 +264,7 @@ export default function Page() {
             </div>
             <div className="flex flex-col gap-6 w-1/2">
               {/* 右カラム */}
-              {rightColumn.map(task => (
+              {rightColumn.map((task) => (
                 <TaskCard
                   key={task.id}
                   task={task}
@@ -275,7 +277,7 @@ export default function Page() {
               ))}
             </div>
           </div>
-          
+
           {/* ステータス一括変更ボタン */}
           <div className="flex gap-2 mb-6 mt-6">
             <button

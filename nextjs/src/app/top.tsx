@@ -1,5 +1,4 @@
-
-"use client";
+'use client';
 import Link from 'next/link';
 
 // トップページを表示するためのコンポーネント
@@ -9,30 +8,32 @@ const Top: React.FC = () => {
       {/* タイトル */}
       <div className="text-center space-y-10">
         <div className="text-3xl font-medium tracking-wide mb-8 flex items-center">
-          <img src="/next.svg" alt="Logo" className='w-28 h-8' />
+          <img src="/next.svg" alt="Logo" className="w-28 h-8" />
           <span className="mx-4" />
 
-          <span className='bg-gradient-to-r from-pink-500 via-yellow-400 via-green-400 to-blue-500 bg-clip-text text-transparent'>Spring Boot Kotlin</span>
+          <span className="bg-gradient-to-r from-pink-500 via-yellow-400 via-green-400 to-blue-500 bg-clip-text text-transparent">
+            Spring Boot Kotlin
+          </span>
           <span className="mx-4" />
           <span>サンプル</span>
         </div>
         <div className="flex justify-center gap-8">
           {/* ログインボタン */}
-            <Link href="/login" passHref>
-              <button className="bg-gray-200 text-gray-800 font-semibold py-2 px-8 text-lg shadow-sm hover:bg-gray-300 transition w-full cursor-pointer">
-                ログイン
-              </button>
-            </Link>
+          <Link href="/login" passHref>
+            <button className="bg-gray-200 text-gray-800 font-semibold py-2 px-8 text-lg shadow-sm hover:bg-gray-300 transition w-full cursor-pointer">
+              ログイン
+            </button>
+          </Link>
           {/* ユーザー登録ボタン */}
-            <Link href="/register" passHref>
-              <button className="bg-gray-200 text-gray-800 font-semibold py-2 px-8 text-lg shadow-sm hover:bg-gray-300 transition w-full cursor-pointer">
-                登録
-              </button>
-            </Link>
+          <Link href="/register" passHref>
+            <button className="bg-gray-200 text-gray-800 font-semibold py-2 px-8 text-lg shadow-sm hover:bg-gray-300 transition w-full cursor-pointer">
+              登録
+            </button>
+          </Link>
         </div>
       </div>
     </div>
-  )
+  );
 };
 
 export default Top;

@@ -1,8 +1,8 @@
-"use client";
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { inputValidate, submitValidate } from "../util/taskValidators";
-import { useAuthGuard } from "../util/jwtUtil";
+'use client';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { inputValidate, submitValidate } from '../util/taskValidators';
+import { useAuthGuard } from '../util/jwtUtil';
 
 //カテゴリーの型
 type Category = {
@@ -30,16 +30,16 @@ type Errors = {
 // タスクを作成するフォーム
 export default function TaskCreatePage() {
   useAuthGuard();
-  // リダイレクト用  
+  // リダイレクト用
   const router = useRouter();
 
   // タスクのstate
   const [task, setTask] = useState<Task>({
-    name: "",
-    categoryId: "0",
-    statusId: "1", // デフォルトのステータスは未着手
-    procedure: "",
-    comment: "",
+    name: '',
+    categoryId: '0',
+    statusId: '1', // デフォルトのステータスは未着手
+    procedure: '',
+    comment: '',
   });
 
   // カテゴリー一覧のstate
@@ -48,60 +48,61 @@ export default function TaskCreatePage() {
   const [errors, setErrors] = useState<Errors>({});
 
   // ユーザーが入力すると実行される
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => {
     const { name, value } = e.target;
     setTask({
       ...task,
       [name]: value,
     });
     const error = inputValidate(name, value);
-    setErrors((prev) => ({ ...prev, [name]:error }));
+    setErrors((prev) => ({ ...prev, [name]: error }));
   };
 
   // バリデーションチェックしてからAPIを叩く
-  const handleSubmit = async(e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errors = submitValidate(task);
     setErrors(errors);
-    const valid = Object.keys(errors).length === 0
+    const valid = Object.keys(errors).length === 0;
     if (!valid) return;
     const token = localStorage.getItem('token');
     try {
-      const res = await fetch("http://localhost:8080/task/create", {
-        method: "POST",
+      const res = await fetch('http://localhost:8080/task/create', {
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           name: task.name,
           categoryId: Number(task.categoryId),
           statusId: Number(task.statusId),
           procedure: task.procedure,
-          comment: task.comment
+          comment: task.comment,
         }),
       });
       if (!res.ok) throw new Error(await res.text());
-      router.push("/tasks");
+      router.push('/tasks');
     } catch (err) {
-      alert("登録失敗: " + err);
+      alert('登録失敗: ' + err);
     }
   };
 
   // ページ読み込み時のみ実行
   useEffect(() => {
-    const token = localStorage.getItem('token')
+    const token = localStorage.getItem('token');
     // カテゴリー取得
-    fetch("http://localhost:8080/category/get", {
+    fetch('http://localhost:8080/category/get', {
       headers: {
-        "Authorization": `Bearer ${token}`
-      }
+        Authorization: `Bearer ${token}`,
+      },
     })
-      .then(res => res.json())
-      .then(data => {
-          setCategories(data);
+      .then((res) => res.json())
+      .then((data) => {
+        setCategories(data);
       });
-
   }, []);
 
   return (
@@ -131,7 +132,11 @@ export default function TaskCreatePage() {
             onChange={handleChange}
             required //null不可
           />
-          {errors.name && <span className="text-red-600 text-xs mt-1 ml-2">{errors.name}</span>}
+          {errors.name && (
+            <span className="text-red-600 text-xs mt-1 ml-2">
+              {errors.name}
+            </span>
+          )}
         </div>
         {/* カテゴリー */}
         <div className="flex items-center mb-4 bg-gray-200 p-2 rounded">
@@ -148,10 +153,16 @@ export default function TaskCreatePage() {
           >
             <option value="0">選択してください</option>
             {categories.map((cat, i) => (
-              <option key={i} value={String(cat.id)}>{cat.name}</option>   // ←ここ
+              <option key={i} value={String(cat.id)}>
+                {cat.name}
+              </option> // ←ここ
             ))}
           </select>
-          {errors.categoryId && <span className="text-red-600 text-xs mt-1 ml-2">{errors.categoryId}</span>}
+          {errors.categoryId && (
+            <span className="text-red-600 text-xs mt-1 ml-2">
+              {errors.categoryId}
+            </span>
+          )}
         </div>
         {/* 手順 */}
         <div className="flex items-center mb-4 bg-gray-200 p-2 rounded">
@@ -166,7 +177,11 @@ export default function TaskCreatePage() {
             value={task.procedure}
             onChange={handleChange}
           />
-          {errors.procedure && <span className="text-red-600 text-xs mt-1 ml-2">{errors.procedure}</span>}
+          {errors.procedure && (
+            <span className="text-red-600 text-xs mt-1 ml-2">
+              {errors.procedure}
+            </span>
+          )}
         </div>
         {/* 備考 */}
         <div className="flex items-center mb-6 bg-gray-200 p-2 rounded">
@@ -181,7 +196,11 @@ export default function TaskCreatePage() {
             value={task.comment}
             onChange={handleChange}
           />
-          {errors.comment && <span className="text-red-600 text-xs mt-1 ml-2">{errors.comment}</span>}
+          {errors.comment && (
+            <span className="text-red-600 text-xs mt-1 ml-2">
+              {errors.comment}
+            </span>
+          )}
         </div>
         {/* 作成ボタン */}
         <button

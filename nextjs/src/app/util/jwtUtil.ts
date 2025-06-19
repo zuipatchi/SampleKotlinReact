@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
 // トークンをチェックして期限切れならtrueを返す
 function isTokenExpired(token: string): boolean {
@@ -20,7 +20,7 @@ export function useAuthGuard() {
     const token = localStorage.getItem('token');
     if (!token || isTokenExpired(token)) {
       localStorage.removeItem('token');
-      router.push("/login");
+      router.push('/login');
     }
   }, [router]);
 }

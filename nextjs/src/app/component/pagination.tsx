@@ -1,6 +1,6 @@
 // components/Pagination.tsx
-"use client";
-import React from "react";
+'use client';
+import React from 'react';
 
 // ページネーション用の props 型定義
 // currentPage: 現在選択中のページ番号
@@ -35,9 +35,9 @@ export const Pagination: React.FC<PaginationProps> = ({
       {/* ページ番号ボタン一覧 */}
       {pages.map((page) => {
         const isActive = page === currentPage; // 現在のページかどうか
-        const baseClasses = "px-2 py-1 rounded enabled:hover:cursor-pointer"; // 共通クラス
-        const activeClasses = "bg-blue-500 text-white"; // 選択中のページのクラス
-        const inactiveClasses = "bg-gray-200"; // 選択されていないページのクラス
+        const baseClasses = 'px-2 py-1 rounded enabled:hover:cursor-pointer'; // 共通クラス
+        const activeClasses = 'bg-blue-500 text-white'; // 選択中のページのクラス
+        const inactiveClasses = 'bg-gray-200'; // 選択されていないページのクラス
 
         return (
           <button
