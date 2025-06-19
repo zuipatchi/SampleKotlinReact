@@ -18,8 +18,10 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.orm.ObjectOptimisticLockingFailureException
 import org.springframework.web.server.ResponseStatusException
 import org.springframework.data.domain.Sort
+import org.springframework.http.HttpStatus
 import java.time.format.DateTimeFormatter
 import java.time.LocalDateTime
+import jakarta.persistence.OptimisticLockException
 
 // タスクに関するビジネスロジックを提供するサービスクラス
 @Service
@@ -175,27 +177,30 @@ class TaskService(
     }
 
 
-    /**
+     /**
      * リクエストを元にタスクのステータスを一括変更する
+     *  - バージョン不整合なら 409 Conflict を返す
      */
     @Transactional
     fun updateStatus(req: StatusUpdateRequest) {
-        val tasks = taskRepository.findAllById(req.ids)
-
-        // 取得したタスクのサイズがリクエストと合わなければエラー処理
-        if (tasks.size != req.ids.size) {
-            val foundIds = tasks.map { it.id }.toSet()
-            val missing = req.ids.filterNot { it in foundIds }
-            throw TaskNotFoundException("タスクが見つかりませんでした: $missing")
-        }
-
-        // ステータスが見つからない場合は例外を投げる
+        // 新ステータス取得。存在しなければエラー
         val newStatus = statusRepository.findById(req.statusId)
             .orElseThrow { IllegalArgumentException("ステータスが見つかりません: ${req.statusId}") }
 
-        tasks.forEach { it.status= newStatus }
-        taskRepository.saveAll(tasks)
+        // 各 updateInfo ごとにエンティティをマージ
+        req.updates.forEach { info ->
+            taskRepository.saveAndFlush(
+                Task(
+                    id = info.id,
+                    name = taskRepository.getReferenceById(info.id).name, // name 等の必須フィールドを保持
+                    category = taskRepository.getReferenceById(info.id).category,
+                    status = newStatus,
+                    version = info.version
+                )
+            )
+        }
     }
+
     /**
      * IDを元にタスク名のみ変更する
      */

@@ -7,8 +7,8 @@ import { useAuthGuard } from "../util/jwtUtil";
 import { Pagination } from "../component/pagination";
 import { TaskCard } from "../component/TaskCard";
 
-// タスク型。一覧に表示するのは名前のみなのでカテゴリーは保持しない
-type Task = { id: number; name: string; statusName: string };
+// タスク型。一覧に表示するのは名前とステータスなのでカテゴリーは保持しない
+type Task = { id: number; name: string; statusName: string; version: number; };
 
 export default function Page() {
   // ログインチェック
@@ -25,6 +25,9 @@ export default function Page() {
   // 一括編集モード & 各タスク名の編集文字列を保持するstate
   const [isEditingAll, setIsEditingAll] = useState(false);
   const [editingNames, setEditingNames] = useState<Record<number, string>>({});
+
+  // エラーメッセージ表示用のstate
+  const [errorMessage, setErrorMessage] = useState<string>("");
 
   // 全てのタスクを取得
   const getTasks = useCallback(
@@ -65,24 +68,37 @@ export default function Page() {
       const token = localStorage.getItem("token");
       if (!token || selectedTasks.length === 0) return;
 
+      // 選択中タスクごとに { id, statusId, version } の配列を作成
+      const updates = selectedTasks.map((id) => {
+        const task = tasks.find((t) => t.id === id);
+        return {
+          id,
+          version: task?.version ?? 0,  // version が取れない場合は 0（あるいは適切なデフォルト）を入れる
+        };
+      });
       const res = await fetch("http://localhost:8080/task/update/status", {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ ids: selectedTasks, statusId }),
+        body: JSON.stringify({ updates, statusId }),
       });
       if (res.ok) {
       // タスクを再取得して画面を更新
         await getTasks(token);
       // 全てのタスクのチェックを解除
         setSelectedTasks([]);
-      } else {
-        alert("ステータス更新に失敗しました");
+      } else if(res.status === 409) {
+        // 楽観ロックエラー時
+        setErrorMessage("他のユーザーが先に更新しています。再読み込みしてください。")
+      }
+      else {
+        const text = await res.text();
+        setErrorMessage(`ステータス更新に失敗しました：${text}`);
       }
     },
-    [selectedTasks, getTasks]
+    [selectedTasks, tasks, getTasks]
   );
 
   // タスク名の一括編集開始
@@ -139,6 +155,12 @@ export default function Page() {
       <div className="flex flex-1">
         <Sidebar />
         <main className="flex-1 bg-cyan-100 flex flex-col items-center pt-16">
+        {/* エラーメッセージ表示用 */}
+        {errorMessage && (
+          <div className="w-4/5 mb-4 text-center text-sm text-red-600">
+            {errorMessage}
+          </div>
+        )}
           {/* タイトル＆一括編集・作成 */}
           <div className="flex w-4/5 mb-4 items-center">
             <div className="flex-1 text-center text-xl font-semibold">
