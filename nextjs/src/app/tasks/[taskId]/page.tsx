@@ -8,8 +8,7 @@ import {
 } from '../../util/taskValidators';
 import Link from 'next/link';
 import { useAuthGuard } from '@/app/util/jwtUtil';
-import { toPng } from 'html-to-image';
-import { jsPDF } from 'jspdf';
+import PdfDownloadButton from '@/app/component/pdfDownloadButton';
 
 // タスク詳細の型
 type TaskDetail = {
@@ -226,31 +225,6 @@ export default function TaskDetailPage() {
     URL.revokeObjectURL(url);
   };
 
-  // PDFダウンロード機能
-  const handleDownloadPDF = async () => {
-    if (!taskId) return;
-    const node = document.getElementById('task-detail-container');
-    if (!node) return;
-
-    try {
-      // 2倍解像度でイメージ化
-      const dataUrl = await toPng(node, { pixelRatio: 2 });
-      const pdf = new jsPDF({ orientation: 'portrait' });
-      // 画像プロパティ取得
-      const { width: imgW, height: imgH } = pdf.getImageProperties(dataUrl);
-      // PDF 用サイズ計算
-      const pdfW = pdf.internal.pageSize.getWidth();
-      const pdfH = (imgH * pdfW) / imgW;
-      pdf.addImage(dataUrl, 'PNG', 0, 0, pdfW, pdfH);
-      pdf.save(`task_${taskId}.pdf`);
-    } catch (e) {
-      console.error('PDF生成エラー:', e);
-      alert(
-        'PDFの生成に失敗しました。ブラウザのコンソールを確認してください。'
-      );
-    }
-  };
-
   return (
     <div
       id="task-detail-container"
@@ -364,12 +338,11 @@ export default function TaskDetailPage() {
             CSV ダウンロード
           </button>
           {/* PDFダウンロードボタン */}
-          <button
-            className="bg-gray-400 px-6 py-2 rounded font-bold ml-1 mr-2 cursor-pointer hover:bg-gray-500"
-            onClick={handleDownloadPDF}
-          >
-            PDF ダウンロード
-          </button>
+          <PdfDownloadButton
+            containerId='task-detail-container'
+            fileName={`task_$taskId`}
+            className="ml-1 mr-2"
+          />
           {/* 更新ボタン */}
           <button
             className="bg-gray-400 px-6 py-2 rounded font-bold cursor-pointer"
