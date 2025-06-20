@@ -7,6 +7,7 @@ import { useAuthGuard } from '../util/jwtUtil';
 import { Pagination } from '../component/pagination';
 import { TaskCard } from '../component/TaskCard';
 import { nameValidate } from '../util/taskValidators';
+import { CsvUpload } from '../component/csvUploader';
 
 // タスク型。一覧に表示するのは名前とステータスなのでカテゴリーは保持しない
 type Task = { id: number; name: string; statusName: string; version: number };
@@ -208,6 +209,17 @@ export default function Page() {
               {errorMessage}
             </div>
           )}
+          {/* CSV アップロード */}
+          <div className="w-4/5 mb-4 flex justify-end">
+            <CsvUpload
+              endpoint="http://localhost:8080/task/create/bulk"
+              // アップロードが成功したらタスクを再取得
+              onUploaded={() => {
+                const token = localStorage.getItem('token')!;
+                getTasks(token);
+              }}
+            />
+          </div>
           {/* タイトル＆一括編集・作成 */}
           <div className="flex w-4/5 mb-4 items-center">
             <div className="flex-1 text-center text-xl font-semibold">

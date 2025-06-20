@@ -5,6 +5,7 @@ import com.example.backend.dto.TaskUpdateRequest
 import com.example.backend.dto.TaskResponse
 import com.example.backend.dto.TaskDetailResponse
 import com.example.backend.dto.TaskNameUpdateRequest
+import com.example.backend.dto.TaskCreateBulkRequest
 import com.example.backend.dto.StatusUpdateRequest
 import com.example.backend.service.TaskService
 import org.springframework.http.ResponseEntity
@@ -33,6 +34,13 @@ class TaskController(
     @PostMapping("/create")
     fun createTask(@RequestBody @Valid req: TaskCreateRequest): ResponseEntity<TaskDetailResponse> =
         ResponseEntity.ok(taskService.createTask(req))
+
+    // CSVファイルを読み込んで取得した複数のタスクを作成するエンドポイント
+    @PostMapping("/create/bulk")
+    fun bulkCreateTask(@RequestBody @Valid req: TaskCreateBulkRequest):ResponseEntity<Void> {
+        taskService.bulkCreateTask(req)
+        return ResponseEntity.ok().build()
+    }
 
     /**
      * 指定したタスクの詳細情報を取得するエンドポイント

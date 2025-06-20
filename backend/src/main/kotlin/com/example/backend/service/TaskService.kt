@@ -7,6 +7,7 @@ import com.example.backend.dto.TaskUpdateRequest
 import com.example.backend.dto.TaskResponse
 import com.example.backend.dto.TaskDetailResponse
 import com.example.backend.dto.TaskNameUpdateRequest
+import com.example.backend.dto.TaskCreateBulkRequest
 import com.example.backend.dto.StatusUpdateRequest
 import com.example.backend.repository.TaskRepository
 import com.example.backend.repository.TaskDetailRepository
@@ -95,6 +96,16 @@ class TaskService(
             taskDetailVersion = savedTaskDetail.version ?:0L
         )
     }
+
+    /**
+     * CSVを読み込んで取得した複数のタスクを作成するリクエストを使ってタスクを登録する
+     */
+    fun bulkCreateTask(req :TaskCreateBulkRequest) {
+        req.tasks.forEach { dto ->
+            createTask(dto)
+        }
+    }
+    
     /**
      * タスクIDから詳細タスクを取得する
      */

@@ -48,3 +48,18 @@ https://drive.google.com/drive/folders/1yV0OgWrv8y4uPLx7C61kKnF2G5PwICfE
 - タスク名一括変更：　タスク一覧画面でタスク名を変更する機能 該当リンク /tasks
 - タスクの詳細情報をCSVファイルでダウンロードする機能 該当リンク /tasks/{id}
 - タスクの詳細情報をPDFファイルでダウンロードする機能 該当リンク /tasks/{id}
+- CSVファイルを読み込んでタスクを作成する機能 該当リンク /tasks
+  - CSVファイルの例
+  ```
+  name,categoryId,statusId,procedure,comment
+  タスク1,1,1,手順1,備考1
+  ```
+  カテゴリーIDの規則
+  - 1 : カテゴリA
+  - 2 : カテゴリB
+  - 3 : カテゴリC
+
+  ステータスIDの規則
+  - 1 : 未着手
+  - 2 : 着手
+  - 3 : 完了
