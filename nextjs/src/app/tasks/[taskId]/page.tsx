@@ -190,40 +190,6 @@ export default function TaskDetailPage() {
     router.push('/tasks');
   };
 
-  // CSV ダウンロード機能
-  const handleDownloadCSV = () => {
-    if (!taskId) return;
-    // ヘッダー行
-    const headers = [
-      'id',
-      'name',
-      'categoryId',
-      'statusId',
-      'procedure',
-      'comment',
-      'taskVersion',
-      'taskDetailVersion',
-    ];
-    // データ行
-    const row = [
-      taskId,
-      task.name,
-      task.categoryId,
-      task.statusId,
-      task.procedure,
-      task.comment,
-      task.taskVersion,
-      task.taskDetailVersion,
-    ];
-    const csv = [headers.join(','), row.join(',')].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `task_${taskId}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
 
   return (
     <div
@@ -329,13 +295,6 @@ export default function TaskDetailPage() {
             onClick={handleDelete}
           >
             削除
-          </button>
-          {/* CSVダウンロードボタン */}
-          <button
-            className="bg-gray-400 px-6 py-2 rounded font-bold ml-2 mr-1 cursor-pointer hover:bg-gray-500"
-            onClick={handleDownloadCSV}
-          >
-            CSV ダウンロード
           </button>
           {/* PDFダウンロードボタン */}
           <PdfDownloadButton
