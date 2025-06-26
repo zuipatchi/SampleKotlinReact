@@ -198,7 +198,7 @@ export default function TaskDetailPage() {
       id="task-detail-container"
       className="flex flex-col items-center min-h-[100vh] bg-cyan-100 pt-12"
     >
-      <div className="bg-gray-300 p-8 rounded-md min-w-[px] mb-2">
+      <div className="bg-gray-300 p-8 rounded-md min w-4/5 max-w-3xl mb-2">
         <div className="mb-4 text-sm">{updateMessage}</div>
         <h2 className="text-center text-lg font-semibold mb-4">タスク詳細</h2>
         {/* エラー表示 */}
@@ -314,7 +314,7 @@ export default function TaskDetailPage() {
             更新
           </button>
         </div>
-        <div className="w-[340px] flex justify-end">
+        <div className="w-full flex justify-end">
           <Link
             href="/tasks"
             passHref
