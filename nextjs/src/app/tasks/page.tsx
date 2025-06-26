@@ -8,6 +8,7 @@ import { Pagination } from '../component/pagination';
 import { TaskCard } from '../component/TaskCard';
 import { nameValidate } from '../util/taskValidators';
 import { CsvUpload } from '../component/csvUploader';
+import { TaskFilter } from '../component/taskFilter';
 
 // タスク型。一覧に表示するのは名前とステータスなのでカテゴリーは保持しない
 type Task = { id: number; name: string; statusName: string; version: number };
@@ -17,6 +18,8 @@ export default function Page() {
   useAuthGuard();
   // APIから取得したタスクを管理するstate
   const [tasks, setTasks] = useState<Task[]>([]);
+  // 絞り込みキーワード
+  const [filterKeyword, setFilterKeyword] = useState<string>('');
   // 現在のページを管理するstate
   const [currentPage, setCurrentPage] = useState(1);
   // 1ページに表示するタスクの数を指定する変数
@@ -56,13 +59,19 @@ export default function Page() {
   const indexOfLast = currentPage * tasksPerPage;
   // 現在のページにおける最初のアイテムの配列のインデックス
   const indexOfFirst = indexOfLast - tasksPerPage;
-  // 現在のページに表示するタスク
-  const currentTasks = tasks.slice(indexOfFirst, indexOfLast);
+  
+  // 検索キーワードにヒットするタスクのみフィルタリングする
+  const filteredTasks = tasks.filter( t => 
+    t.name.includes(filterKeyword)
+  );
+
+  // 現在のページに表示するタスクを取り出す
+  const currentTasks = filteredTasks.slice(indexOfFirst, indexOfLast);
 
   // idが偶数の場合に左カラム、奇数の場合に右にカラムに表示する
   const leftColumn = currentTasks.filter((_, i) => i % 2 === 0);
   const rightColumn = currentTasks.filter((_, i) => i % 2 === 1);
-  const totalPages = Math.ceil(tasks.length / tasksPerPage);
+  const totalPages = Math.ceil(filteredTasks.length / tasksPerPage);
 
   // チェックされたタスクのステータスを一括変更
   const handleStatusChange = useCallback(
@@ -219,6 +228,10 @@ export default function Page() {
                 getTasks(token);
               }}
             />
+          </div>
+          {/* 検索フィルター */}
+          <div className='w-4/5 mb-4 flex justify-end'>
+            <TaskFilter onSearch={setFilterKeyword} />
           </div>
           {/* タイトル＆一括編集・作成 */}
           <div className="flex w-4/5 mb-4 items-center">
