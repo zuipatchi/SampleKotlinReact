@@ -1,6 +1,6 @@
 'use client';
 import { useRouter, useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   inputValidate,
   submitValidate,
@@ -127,7 +127,9 @@ export default function TaskDetailPage() {
 
   // 入力時に行うバリデーション
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >
   ) => {
     const { name, value } = e.target;
     setTask((prev) => ({
@@ -263,11 +265,12 @@ export default function TaskDetailPage() {
         {/* 手順 */}
         <div className="mb-4 flex items-center">
           <label className="w-24 font-bold">手順</label>
-          <input
+          <textarea
             className="flex-1 p-2 rounded bg-white"
             name="procedure"
             value={task.procedure}
             onChange={handleChange}
+            rows={4}
           />
           {errors.procedure && (
             <span className="text-red-600 text-xs ml-2">
@@ -278,11 +281,12 @@ export default function TaskDetailPage() {
         {/* 備考 */}
         <div className="mb-6 flex items-center">
           <label className="w-24 font-bold">備考</label>
-          <input
+          <textarea
             className="flex-1 p-2 rounded bg-white"
             name="comment"
             value={task.comment}
             onChange={handleChange}
+            rows={4}
           />
           {errors.comment && (
             <span className="text-red-600 text-xs ml-2">{errors.comment}</span>
